@@ -352,7 +352,25 @@ ios-phone:
 	@$(MAKE) ios DEVICE=$(PHONE)
 
 # ─── App Store ────────────────────────────────────────────────────────────────
-# The Release workflow runs these on a tag; they run the same way here.
+# Made and uploaded by hand after the tag (STORE-PUBLISHING.md); the Release
+# workflow builds none of them.
+#
+# Every store build is a production build, so it bakes in the match server's
+# address: NET_URL, or the deployed server's when NET_URL is empty (as dev.env
+# leaves it, so the dev targets use `make server`). Without one a store build
+# would ship with team games switched off.
+STORE_NET_URL ?= wss://duelhippo-net.hippoherd.workers.dev
+ios-archive ios-upload mas mas-dev: NET_URL := $(or $(strip $(NET_URL)),$(STORE_NET_URL))
+
+# The herd's App Store Connect API key (Chip Hippo's and ViewHippo's), for
+# uploading and submitting when release.env names none. altool and
+# asc-submit.mjs read it from ~/.appstoreconnect/private_keys. The archive's
+# signing is left alone: on this Mac it stays with Xcode's account.
+ASC_KEY_ID    ?= X3M2YK7357
+ASC_ISSUER_ID ?= 245bb0e6-5b7e-47e4-946b-60e8ee1bc19c
+mas-upload ios-submit: export APPLE_API_KEY := $(or $(strip $(APPLE_API_KEY)),$(HOME)/.appstoreconnect/private_keys/AuthKey_$(ASC_KEY_ID).p8)
+mas-upload ios-submit: export APPLE_API_KEY_ID := $(or $(strip $(APPLE_API_KEY_ID)),$(ASC_KEY_ID))
+mas-upload ios-submit: export APPLE_API_ISSUER := $(or $(strip $(APPLE_API_ISSUER)),$(ASC_ISSUER_ID))
 #
 # Signing is automatic for team 2C564TQ2FY. On this Mac, Xcode's own signed-in
 # account does it. In CI there is no account, so the App Store Connect API key
@@ -402,7 +420,13 @@ ios-submit:
 # (the .pkg) from the login keychain. A Developer ID .p12 in CSC_LINK, which
 # RELEASE_ENV gives the DMG, is wrong for the store: electron-builder would
 # sign with it. So MAS_SIGN_ENV drops it and turns keychain discovery on.
+# Unless MAS_PROVISIONING_PROFILE_BASE64 is set: that is a CI store job, as in
+# Chip Hippo, whose CSC_LINK holds the store certificates, so it stays.
+ifeq ($(strip $(MAS_PROVISIONING_PROFILE_BASE64)),)
 MAS_SIGN_ENV := env -u CSC_LINK -u CSC_KEY_PASSWORD CSC_IDENTITY_AUTO_DISCOVERY=true
+else
+MAS_SIGN_ENV :=
+endif
 # electron-builder applies one qualifier to both identity searches, the .app's
 # and the .pkg's, so it must be what "Apple Distribution: …" and "3rd Party Mac
 # Developer Installer: …" have in common. mas-dev doesn't pin it: Apple names
@@ -422,7 +446,7 @@ mas:
 		echo "No Mac App Store profile (src/packaging/embedded.provisionprofile): skipping. See STORE-PUBLISHING.md."; \
 		exit 0; \
 	fi; \
-	$(MAKE) -s web-build && \
+	$(MAKE) -s web-build NET_URL="$(NET_URL)" && \
 	echo "Building the Mac App Store package, Duel Hippo $(VERSION) ($(BUILD_NUMBER))…" && \
 	cd "$(SRC_DIR)" && $(MAS_SIGN_ENV) CSC_NAME="$(MAS_CSC_NAME)" "$(BIN)/electron-builder" \
 		--mac mas --universal --publish never -c.mac.notarize=false \
@@ -437,7 +461,7 @@ mas-dev:
 		echo "No Mac App Store development profile (src/packaging/development.provisionprofile): skipping. See STORE-PUBLISHING.md."; \
 		exit 0; \
 	fi; \
-	$(MAKE) -s web-build && \
+	$(MAKE) -s web-build NET_URL="$(NET_URL)" && \
 	echo "Building the Mac App Store development app…" && \
 	cd "$(SRC_DIR)" && $(MAS_SIGN_ENV) "$(BIN)/electron-builder" \
 		--mac mas-dev --publish never -c.mac.notarize=false && \
@@ -449,7 +473,7 @@ mas-dev:
 # in API_PRIVATE_KEYS_DIR, here the directory APPLE_API_KEY is in. Without
 # a key it can't upload under 2FA; Transporter can.
 mas-upload:
-	@test -n "$(APPLE_API_KEY)" || { echo "Set APPLE_API_KEY (the AuthKey_<id>.p8 path), APPLE_API_KEY_ID and APPLE_API_ISSUER, in release.env or here. Or upload with Transporter."; exit 1; }
+	@test -f "$(APPLE_API_KEY)" || { echo "No API key at $(APPLE_API_KEY). Set APPLE_API_KEY (the AuthKey_<id>.p8 path), APPLE_API_KEY_ID and APPLE_API_ISSUER in release.env, or upload with Transporter."; exit 1; }
 	@PKG=$$(ls -t "$(MAS_PKG_DIR)"/*.pkg 2>/dev/null | head -1); \
 	if [ -z "$$PKG" ]; then echo "No .pkg in $(MAS_PKG_DIR): run make mas first."; exit 1; fi; \
 	echo "Uploading $$(basename "$$PKG")…"; \

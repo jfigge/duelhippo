@@ -218,7 +218,9 @@ The App Store builds are made by hand, after the tag:
 - the Mac App Store package, with `make mas` and `make mas-upload`.
 
 [`STORE-PUBLISHING.md`](STORE-PUBLISHING.md) is the runbook, from the
-one-time setup in App Store Connect to a submitted build.
+one-time setup in App Store Connect to a submitted build, and
+[`store/listing.md`](store/listing.md) has the listing's text.
+[`CHANGELOG.md`](CHANGELOG.md) has one line per commit.
 
 ### Repository secrets
 `release.yml` lists them; the names are the ones the sibling apps use. Each
@@ -234,8 +236,8 @@ is optional: anything whose secrets are missing is skipped with a notice.
 
 ### By hand
 - `make dist-mac`, `make dist-win` and `make dist-linux` build the installers
-  into `dist/`. `make mas-dev` and `make mas` build the Mac App Store app. The Mac build is signed and notarized when `release.env` has
-  the credentials.
+  into `dist/`. The Mac build is signed and notarized when `release.env` has
+  the credentials. `make mas-dev` and `make mas` build the Mac App Store app.
 - `make site` copies the web build into a hippoherd checkout (`HIPPOHERD=`,
   by default `../hippoherd`). Commit and push it there.
 

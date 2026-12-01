@@ -1,0 +1,48 @@
+# Changelog
+
+One line per commit, newest first. `make release` adds each version's "Release" commit.
+
+## 1.0.0
+
+- App Store listing, this changelog; store builds always find the match server and the herd's API key
+- 55fcc86 Mac App Store build: a sandboxed universal .pkg, with no updater or sponsor link
+- 78c3009 Added a privacy policy linked from the About card and a rude-initials blocklist for the one-player scoreboard.
+- 33afdb6 Steer by tilting the phone, as an option to the touch stick
+
+## 0.9.6 — 2026-11-27
+
+- 60bc4b1 Added computer levels
+- 06724d6 Added touch weather and FIX buttons; phone repairs by shaking and turning the phone
+- be58b7d Night raid nav lights, Canyon flak at 40%, and the hardest maps unlock last
+- ee41085 Added in-flight repair on F, safe from other planes meanwhile; fullscreen moves to G
+- f68656c Added weather on T: sunny, foggy, stormy, snowy; the Sea always foggy
+- 61c0039 Added a cockpit view with a dashboard for each plane
+
+## 0.9.4 — 2026-11-25
+
+- ab4e66e Four alike game options; Free flight is now Solo-player
+- 38df465 App icon on the title card and in the dev Dock
+- 67dcaf3 Redesigned the title screen; greyed locked maps
+- 5a65fd7 Code quality review: five rounds of fixes
+- cbf1c0c Added About card and desktop auto-updater
+- 2e3aebd Added wind gusts to the Storm map and course time limits
+- 83de9d5 Added debug unlock flag
+- 43154d2 Added more maps and obstacle course
+- 61a2772 Added multiple maps
+- 20511e6 Added new plans and ADS
+- ae0a4e1 Team games: hostless mesh for up to nine players, three game modes
+- f0e11b1 Add high-score boards: a global one-player board and private group boards
+
+## 0.9.0 — 2026-11-24
+
+- 0f3293b Add make release VERSION=x.y.z
+
+## 0.1.0 — 2026-11-24
+
+- 9e4226f Release desktop and web only
+- ac6c28f Run the server tests with a glob Node 22 accepts
+- 0be50a2 Removed the iphone option
+- c71e6e9 Added support for two player
+- 68fcece Add web page
+- 48c3dbc Duel Hippo: three.js port of the prototype in Electron, web and iOS
+- 4b4e6bc Initial commit

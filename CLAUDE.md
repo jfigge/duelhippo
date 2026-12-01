@@ -255,12 +255,16 @@ passed to `bindInput()`, so it imports nothing it controls.
   of those is gated on its own secrets and variables.
   - `make release VERSION=x.y.z` is how a release is cut: it checks, asks,
     tests, bumps, tags, pushes and watches. Tag by hand only to retry one.
+  - `CHANGELOG.md` is one line per commit, nothing more: add the line in the
+    commit's own PR, under the version it will ship in.
   - The released products are the desktop apps (macOS, Windows, Linux), the
     web version, and on the App Store the iPhone app and the Mac app.
   - The App Store builds are made by hand after the tag, as
     `STORE-PUBLISHING.md` sets out: `ios-upload` and `ios-submit`
     (`tools/asc-submit.mjs`) for the iPhone, `mas` and `mas-upload` for the
-    Mac. One App Store Connect record, `com.duelhippo.app`, holds both.
+    Mac. One App Store Connect record, `com.duelhippo.app`, holds both;
+    `store/listing.md` has its text. Store builds bake in `STORE_NET_URL`
+    when `NET_URL` is empty.
     Mention either on the website only once it is live in the store.
   - **Mac App Store build** (`build.mas`, `src/packaging/`). The same
     Electron app, sandboxed: `network.client` is its only entitlement beyond

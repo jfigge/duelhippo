@@ -56,6 +56,11 @@ The Mac App Store app runs the same code as the DMG. Electron sets
 
      Keep the file's name as Apple gave it: `make mas-upload` finds the key by
      that name.
+
+   The herd already has one: Chip Hippo's and ViewHippo's key,
+   `~/.appstoreconnect/private_keys/AuthKey_X3M2YK7357.p8`. With no
+   `release.env`, `make mas-upload` and `make ios-submit` use it
+   (`ASC_KEY_ID`, `ASC_ISSUER_ID` in the Makefile), so this step is done.
 4. **The app record.** In App Store Connect ▸ Apps ▸ **+** ▸ New App, choose:
    - Platforms **iOS** and **macOS**
    - Name **Duel Hippo**. The name must be free in the store; if it's taken,
@@ -93,7 +98,9 @@ WebRTC's standard encryption, which is exempt.
 
 ## 2. The iPhone app
 
-1. **Store listing.** On the iOS version page (for example `0.9.6`):
+1. **Store listing.** On the iOS version page (`1.0.0`). Every field's text,
+   checked against its length limit, is in
+   [`store/listing.md`](store/listing.md): copy it from there.
    - **Screenshots.** Landscape, since the game is landscape only. A 6.9"
      iPhone set (2868×1320) and a 13" iPad set (2752×2064) are required,
      because the app runs on iPad too (`TARGETED_DEVICE_FAMILY = 1,2`). Take
@@ -106,16 +113,11 @@ WebRTC's standard encryption, which is exempt.
      xcrun simctl io booted screenshot ~/Desktop/ipad-1.png
      ```
 
-   - **Promotional text, description and keywords.** Keywords are 100
-     characters, comma-separated, for example
-     `biplane,dogfight,plane,flight,arcade,retro,bomber,multiplayer`.
-   - **Support URL** (`https://hippoherd.com/duelhippo/`) and copyright
+   - **Promotional text, description and keywords**, from the listing.
+   - **Support URL** (`https://hippoherd.com/duelhippo/about/`) and copyright
      (`2026 Jason Figge`).
-   - **App Review Information.** Your contact details, and **Sign-in required:
-     No**. Add a note for the reviewer:
-     > No account is needed. Tap Classic or Solo-player on the title screen to
-     > play. Team games need a second player on another device; everything
-     > else can be played alone.
+   - **App Review Information.** Your contact details, **Sign-in required:
+     No**, and the listing's iOS note for the reviewer.
 2. **Upload a build:**
 
    ```sh
@@ -123,7 +125,10 @@ WebRTC's standard encryption, which is exempt.
    ```
 
    This syncs the web bundle, archives with automatic signing, and uploads. It
-   prints the version and build number, for example `0.9.6 (263311402)`.
+   prints the version and build number, for example `1.0.0 (263311402)`.
+   Like every store build, it bakes in the match server: `NET_URL`, or
+   `STORE_NET_URL` (the deployed server) when `NET_URL` is empty, so a store
+   build never ships with team games switched off.
    Signing comes from your Xcode account, or from the API key in
    `release.env`.
 3. **Wait for processing.** Apple processes the build, usually in 5 to 30
@@ -251,10 +256,9 @@ On the **macOS** version page (the same version number as `src/package.json`):
 1. **Screenshots** at 16:10, for example 2880×1800 or 1440×900. Take them from
    the running app with ⇧⌘5, with the window at the right size or in
    fullscreen.
-2. **Description, keywords and the reviewer note.** Copy them from the iOS page.
-   The Mac's controls are the keyboard, so add a line to the note:
-   *"W and S set the throttle, the arrow keys steer, Space fires, B drops a
-   bomb, and P or Esc pauses. Controls on the title screen lists the rest."*
+2. **Description, keywords and the reviewer note.** The same as the iOS page's,
+   from [`store/listing.md`](store/listing.md), with its macOS reviewer note,
+   which gives the keyboard controls.
 3. Once processing is done, choose the build under **Build**, then **Add for
    Review** ▸ **Submit**.
 
