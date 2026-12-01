@@ -119,7 +119,11 @@ function buildMenu() {
     { role: "windowMenu" },
     {
       role: "help",
-      submenu: isMac ? [updates] : [updates, { type: "separator" }, about],
+      // A store build is updated by the App Store, so it offers no check.
+      submenu: [
+        ...(process.mas ? [] : [updates]),
+        ...(isMac ? [] : [{ type: "separator" }, about]),
+      ].filter((item, i) => i > 0 || item.type !== "separator"),
     },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));

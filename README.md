@@ -212,8 +212,15 @@ If anything fails before the push, nothing is pushed.
 Running the workflow from the Actions tab builds everything but publishes
 nothing. Use it to check a build before you spend a tag.
 
-The iPhone app (`make ios`, `make ios-phone`) still builds, but it isn't being
-released. The release workflow ignores it, and so does the hippoherd page.
+The App Store builds are made by hand, after the tag:
+
+- the iPhone app, with `make ios-upload` and `make ios-submit`;
+- the Mac App Store package, with `make mas` and `make mas-upload`.
+
+[`STORE-PUBLISHING.md`](STORE-PUBLISHING.md) is the runbook, from the
+one-time setup in App Store Connect to a submitted build, and
+[`store/listing.md`](store/listing.md) has the listing's text.
+[`CHANGELOG.md`](CHANGELOG.md) has one line per commit.
 
 ### Repository secrets
 `release.yml` lists them; the names are the ones the sibling apps use. Each
@@ -230,7 +237,7 @@ is optional: anything whose secrets are missing is skipped with a notice.
 ### By hand
 - `make dist-mac`, `make dist-win` and `make dist-linux` build the installers
   into `dist/`. The Mac build is signed and notarized when `release.env` has
-  the credentials.
+  the credentials. `make mas-dev` and `make mas` build the Mac App Store app.
 - `make site` copies the web build into a hippoherd checkout (`HIPPOHERD=`,
   by default `../hippoherd`). Commit and push it there.
 
@@ -254,6 +261,8 @@ src/
     scripts/tests/  the equivalence harness and suites
   app/              Electron main process and preload
   ios/              the Xcode project (Capacitor), ExportOptions.plist
+  packaging/        the Mac App Store build's entitlements (and, git-ignored,
+                    its provisioning profiles)
   server/           the team-game match server (Cloudflare Worker, own package.json)
   tools/            dev-electron.mjs (make debug), make-icons.mjs,
                     asc-submit.mjs (App Store review), license-header.mjs

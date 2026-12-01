@@ -19,7 +19,8 @@
 
 // updates.test.js — the desktop app's update notes, against a stand-in for
 // the preload's bridge: what each step of an update says, when an automatic
-// check runs, and that the browser and iOS (no bridge) get none of it.
+// check runs, and that the browser and iOS (no bridge) and the Mac App
+// Store build get none of it.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -31,7 +32,7 @@ import { UPDATES_KEY } from "../constants.js";
 const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
 
 // A page, with a bridge whose pushes the test makes, unless `bridge` is false.
-function page({ bridge = true, auto = false } = {}) {
+function page({ bridge = true, auto = false, store = false } = {}) {
   const dom = new JSDOM(html, { url: "http://localhost/" });
   const w = dom.window;
   if (auto) w.localStorage.setItem(UPDATES_KEY, "1");
@@ -39,6 +40,7 @@ function page({ bridge = true, auto = false } = {}) {
   let push = () => {};
   if (bridge)
     w.duelhippo = {
+      store,
       updater: {
         check: (manual) => calls.push(["check", manual]),
         install: () => calls.push(["install"]),
@@ -62,6 +64,14 @@ test("without the desktop bridge there is no Updates button and no note", () => 
   const p = page({ bridge: false });
   assert.ok(p.$("bUpdates").classList.contains("hidden"));
   assert.ok(p.$("upd").classList.contains("hidden"));
+});
+
+test("a Mac App Store build offers no Updates button and never checks", async () => {
+  const p = page({ store: true, auto: true });
+  assert.ok(p.$("bUpdates").classList.contains("hidden"));
+  assert.ok(p.w.document.querySelector(".updRow").classList.contains("hidden"));
+  await wait(60);
+  assert.deepEqual(p.calls, [], "the store updates it");
 });
 
 test("the automatic check is off until the player turns it on", async () => {
