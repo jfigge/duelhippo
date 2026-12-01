@@ -113,11 +113,19 @@ test("the desktop app names its runtime, and its menu opens the card", () => {
   assert.ok(!pw.document.getElementById("about").classList.contains("hidden"));
 });
 
-test("the sponsor link is offered everywhere but iOS", () => {
+test("the sponsor link is offered everywhere but iOS and the Mac App Store", () => {
   const donate = (pw) =>
     !pw.document.getElementById("aboutDonate").classList.contains("hidden");
   assert.ok(donate(shellPage("web").pw));
   assert.ok(donate(shellPage("electron", { versions: {} }).pw));
+  assert.ok(
+    donate(shellPage("electron", { versions: {}, store: false }).pw),
+    "the DMG",
+  );
+  assert.ok(
+    !donate(shellPage("electron", { versions: {}, store: true }).pw),
+    "the store build",
+  );
   const ios = shellPage("ios").pw;
   assert.ok(!donate(ios));
   assert.match(

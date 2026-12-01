@@ -19,8 +19,8 @@
 
 // updates.js — what the desktop app says about updates. The updater itself
 // is the shell's (src/app/updater.js); this only listens to it, through the
-// preload's `duelhippo.updater`, and does nothing where that is absent: the
-// browser and iOS. It is not part of the game: main.js binds it, never
+// preload's `duelhippo.updater`, and does nothing where that is absent (the
+// browser and iOS) or in a Mac App Store build. It is not part of the game: main.js binds it, never
 // game.js, and it draws no random numbers.
 //
 // It follows the other hippos:
@@ -43,7 +43,8 @@ export function bindUpdates({
   noteMs = NOTE_MS,
 } = {}) {
   const up = w.duelhippo?.updater;
-  if (!up) return;
+  // A store build is updated by its store (app/updater.js stands down too).
+  if (!up || w.duelhippo.store) return;
   const doc = w.document;
   const $ = (id) => doc.getElementById(id);
   const note = $("upd"),

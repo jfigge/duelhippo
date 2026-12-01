@@ -224,9 +224,11 @@ Rules that follow from this:
 - `motion`: the phone's shakes and turns, for a repair by phone
 - `about`: the About card, after Rest Hippo's and Chip Hippo's; the title's
   About button and the desktop menu open it, and it pauses a game under it.
-  The sponsor link is left off on iOS (App Store Guideline 3.1.1)
+  The sponsor link is left off on iOS and in the Mac App Store build
+  (App Store Guideline 3.1.1)
 - `updates`: the desktop app's update notes and its Updates button; bound
   from `main.js`, never `game.js`, and inert without the preload's bridge
+  or in a store build (`duelhippo.store`)
 - `platform`: shell detection
 
 The simulation modules post messages through `msg.js`, not `hud.js`. This
@@ -253,11 +255,19 @@ passed to `bindInput()`, so it imports nothing it controls.
   of those is gated on its own secrets and variables.
   - `make release VERSION=x.y.z` is how a release is cut: it checks, asks,
     tests, bumps, tags, pushes and watches. Tag by hand only to retry one.
-  - The released products are the desktop apps (macOS, Windows, Linux) and
-    the web version.
-  - The iPhone app still builds (`make ios`, and `ios-archive`, `ios-upload`
-    and `tools/asc-submit.mjs` for the App Store), but it isn't released and
-    must not be mentioned on the website.
+  - The released products are the desktop apps (macOS, Windows, Linux), the
+    web version, and on the App Store the iPhone app and the Mac app.
+  - The App Store builds are made by hand after the tag, as
+    `STORE-PUBLISHING.md` sets out: `ios-upload` and `ios-submit`
+    (`tools/asc-submit.mjs`) for the iPhone, `mas` and `mas-upload` for the
+    Mac. One App Store Connect record, `com.duelhippo.app`, holds both.
+    Mention either on the website only once it is live in the store.
+  - **Mac App Store build** (`build.mas`, `src/packaging/`). The same
+    Electron app, sandboxed: `network.client` is its only entitlement beyond
+    the sandbox and the JIT, kept so by `app/tests/packaging.test.js`. It
+    differs only at run time, through `process.mas`: no updater, no Check for
+    Updates…, no sponsor link (`duelhippo.store` from the preload). The
+    provisioning profiles are git-ignored; without them `make mas` skips.
   - Keep the installer names in a form hippoherd's `classify()` understands.
     That is why the NSIS installer's name contains "Setup": without it,
     hippoherd reads the `.exe` as a portable build.

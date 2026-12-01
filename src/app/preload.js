@@ -30,6 +30,9 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("duelhippo", {
   platform: "electron",
+  // A Mac App Store build: the page leaves out what the store forbids or
+  // does for it (the sponsor link, the update controls).
+  store: process.mas === true,
   os: process.platform,
   arch: process.arch,
   versions: {

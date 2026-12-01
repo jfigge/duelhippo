@@ -14,8 +14,9 @@ name: Release
 #   web          copies the game's web build into jfigge/hippoherd and pushes,
 #                which redeploys hippoherd.com/duelhippo/
 #
-# The repository can also build an iPhone app (make ios), which is not being
-# released, so nothing here builds or uploads it.
+# The App Store builds, the iPhone app (make ios-upload, ios-submit) and the
+# Mac App Store package (make mas, mas-upload), are made and uploaded by
+# hand for now (STORE-PUBLISHING.md), so nothing here builds them.
 #
 # `workflow_dispatch` (the Actions tab) builds everything and publishes
 # nothing: no release, no push to hippoherd. It is how to check

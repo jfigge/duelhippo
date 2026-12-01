@@ -76,6 +76,35 @@
       },
       "icon": "icons/mac.png"
     },
+    "mas": {
+      "type": "distribution",
+      "category": "public.app-category.action-games",
+      "extendInfo": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "icon": "icons/mac.png",
+      "notarize": false,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "entitlements": "packaging/entitlements.mas.plist",
+      "entitlementsInherit": "packaging/entitlements.mas.inherit.plist",
+      "provisioningProfile": "packaging/embedded.provisionprofile",
+      "target": [
+        {
+          "target": "pkg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ]
+    },
+    "masDev": {
+      "type": "development",
+      "notarize": false,
+      "entitlements": "packaging/entitlements.mas.plist",
+      "entitlementsInherit": "packaging/entitlements.mas.inherit.plist",
+      "provisioningProfile": "packaging/development.provisionprofile"
+    },
     "win": {
       "target": [
         {

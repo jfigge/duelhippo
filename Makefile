@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  Duel Hippo – 3D biplane dogfighter
 #  One web game (three.js + Vite) in three shells: Electron, the browser, iOS
-#  (Capacitor)
+#  (Capacitor). Electron ships as a DMG and on the Mac App Store.
 # ─────────────────────────────────────────────────────────────────────────────
 #
 #   make debug   Electron, on the Vite dev server, hot reload
@@ -84,7 +84,8 @@ LIVE_HOST  ?= $(if $(strip $(DEVICE)),$(shell ipconfig getifaddr en0 2>/dev/null
 
 .PHONY: help install debug web web-build web-preview ios ios-phone ios-live \
         ios-sync ios-launch ios-open ios-list build dist-mac dist-win \
-        dist-linux icons site ios-archive ios-upload ios-submit server \
+        dist-linux icons site ios-archive ios-upload ios-submit mas mas-dev \
+        mas-upload server \
         server-deploy server-install release test lint fmt \
         fmt-check license-headers clean
 
@@ -123,6 +124,9 @@ help:
 	@echo "    ios-upload    Archive, then upload to App Store Connect (TestFlight)"
 	@echo "    ios-submit    Put that build up for App Store review"
 	@echo "                  (BUILD_NUMBER_SUBMIT=<the upload's build number>)"
+	@echo "    mas-dev       Mac App Store build signed for this Mac: the sandbox test"
+	@echo "    mas           Mac App Store .pkg (universal) → dist/mas-universal/"
+	@echo "    mas-upload    Upload that .pkg to App Store Connect"
 	@echo ""
 	@echo "  Two player (src/server, a Cloudflare Worker):"
 	@echo "    server        Run the match server locally on SERVER_PORT ($(SERVER_PORT)); the"
@@ -387,6 +391,71 @@ ios-upload: ios-archive
 ios-submit:
 	@test -n "$(BUILD_NUMBER_SUBMIT)" || { echo "Set BUILD_NUMBER_SUBMIT to the build ios-upload printed."; exit 1; }
 	cd "$(SRC_DIR)" && node tools/asc-submit.mjs --version $(VERSION) --build $(BUILD_NUMBER_SUBMIT)
+
+# ─── Mac App Store ────────────────────────────────────────────────────────────
+# The Electron app again, as a sandboxed, universal .pkg for the Mac App Store
+# (build.mas in src/package.json; STORE-PUBLISHING.md is the runbook). Same
+# code as the DMG: a store build differs only at run time, where process.mas
+# switches off the updater and the sponsor link.
+#
+# It signs with Apple Distribution (the .app) and Mac Installer Distribution
+# (the .pkg) from the login keychain. A Developer ID .p12 in CSC_LINK, which
+# RELEASE_ENV gives the DMG, is wrong for the store: electron-builder would
+# sign with it. So MAS_SIGN_ENV drops it and turns keychain discovery on.
+MAS_SIGN_ENV := env -u CSC_LINK -u CSC_KEY_PASSWORD CSC_IDENTITY_AUTO_DISCOVERY=true
+# electron-builder applies one qualifier to both identity searches, the .app's
+# and the .pkg's, so it must be what "Apple Distribution: …" and "3rd Party Mac
+# Developer Installer: …" have in common. mas-dev doesn't pin it: Apple names
+# development certificates after the developer, not the team.
+MAS_CSC_NAME ?= Jason Figge (2C564TQ2FY)
+MAS_PROFILE     := $(SRC_DIR)/packaging/embedded.provisionprofile
+MAS_DEV_PROFILE := $(SRC_DIR)/packaging/development.provisionprofile
+MAS_PKG_DIR     := $(DIST_DIR)/mas-universal
+
+# The profiles are Apple material, git-ignored, so a fresh clone has none:
+# then these say so and exit 0. The gate and the build are one shell line, so
+# that `exit 0` ends the whole recipe. CFBundleVersion takes BUILD_NUMBER, as
+# the iPhone archive's does, so every upload is new to App Store Connect while
+# the version (CFBundleShortVersionString) stays src/package.json's.
+mas:
+	@if [ ! -f "$(MAS_PROFILE)" ]; then \
+		echo "No Mac App Store profile (src/packaging/embedded.provisionprofile): skipping. See STORE-PUBLISHING.md."; \
+		exit 0; \
+	fi; \
+	$(MAKE) -s web-build && \
+	echo "Building the Mac App Store package, Duel Hippo $(VERSION) ($(BUILD_NUMBER))…" && \
+	cd "$(SRC_DIR)" && $(MAS_SIGN_ENV) CSC_NAME="$(MAS_CSC_NAME)" "$(BIN)/electron-builder" \
+		--mac mas --universal --publish never -c.mac.notarize=false \
+		-c.buildVersion=$(BUILD_NUMBER) && \
+	echo "  → $(MAS_PKG_DIR)/ (make mas-upload, or Transporter)"
+
+# The sandbox smoke test: the store build's entitlements and sandbox, signed
+# for development so it runs on this Mac. Run it before `make mas`; it is the
+# only way to see what the sandbox refuses.
+mas-dev:
+	@if [ ! -f "$(MAS_DEV_PROFILE)" ]; then \
+		echo "No Mac App Store development profile (src/packaging/development.provisionprofile): skipping. See STORE-PUBLISHING.md."; \
+		exit 0; \
+	fi; \
+	$(MAKE) -s web-build && \
+	echo "Building the Mac App Store development app…" && \
+	cd "$(SRC_DIR)" && $(MAS_SIGN_ENV) "$(BIN)/electron-builder" \
+		--mac mas-dev --publish never -c.mac.notarize=false && \
+	echo "  → $(DIST_DIR)/mas-dev*/Duel Hippo.app"
+
+# Upload the newest .pkg. The path comes from what is on disk, never typed:
+# electron-builder names it after the version, and a typed name goes stale.
+# altool takes the API key by id and finds the .p8 by name (AuthKey_<id>.p8)
+# in API_PRIVATE_KEYS_DIR, here the directory APPLE_API_KEY is in. Without
+# a key it can't upload under 2FA; Transporter can.
+mas-upload:
+	@test -n "$(APPLE_API_KEY)" || { echo "Set APPLE_API_KEY (the AuthKey_<id>.p8 path), APPLE_API_KEY_ID and APPLE_API_ISSUER, in release.env or here. Or upload with Transporter."; exit 1; }
+	@PKG=$$(ls -t "$(MAS_PKG_DIR)"/*.pkg 2>/dev/null | head -1); \
+	if [ -z "$$PKG" ]; then echo "No .pkg in $(MAS_PKG_DIR): run make mas first."; exit 1; fi; \
+	echo "Uploading $$(basename "$$PKG")…"; \
+	API_PRIVATE_KEYS_DIR="$(dir $(APPLE_API_KEY))" xcrun altool --upload-app -t macos -f "$$PKG" \
+		--apiKey "$(APPLE_API_KEY_ID)" --apiIssuer "$(APPLE_API_ISSUER)" && \
+	echo "Uploaded. Once App Store Connect has processed it, pick it on the macOS version page and submit."
 
 # The app loads from the Vite dev server instead of its bundled copy, so saves
 # reload on the device. This is what `cap run --live-reload` does, done by

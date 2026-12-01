@@ -27,9 +27,9 @@
 // pause a game first. While it is up it takes the keyboard: Escape closes it
 // (the (i)'s details first), and no key reaches the game.
 //
-// The sponsor link is left off on iOS: the App Store does not allow a link
-// to payment outside the app (Guideline 3.1.1), as Chip Hippo leaves it off
-// its Mac App Store build.
+// The sponsor link is left off on iOS and in the Mac App Store build: the
+// App Store does not allow a link to payment outside the app (Guideline
+// 3.1.1), as Chip Hippo leaves it off its own Mac App Store build.
 
 const shellName = {
   electron: "Desktop app",
@@ -50,7 +50,7 @@ export function bindAbout({ w = window, beforeOpen = () => {} } = {}) {
   const shell = doc.documentElement.dataset.platform || "web";
   const isOpen = () => !card.classList.contains("hidden");
 
-  if (shell === "ios")
+  if (shell === "ios" || w.duelhippo?.store)
     for (const id of ["aboutDonate", "aboutDonateDot"])
       $(id).classList.add("hidden");
 
