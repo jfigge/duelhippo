@@ -895,6 +895,15 @@ body.touch #strip {
   width: min(380px, 44vw);
   height: 48px;
 }
+/* A landscape phone: between the card and the button row (its left end is
+   the pause button, 270 px in), which a centred strip ran under. */
+@media (max-height: 520px) {
+  body.touch #strip {
+    left: calc(220px + var(--sl));
+    transform: none;
+    width: min(380px, calc(100vw - 498px - var(--sl) - var(--sr)));
+  }
+}
 body.touch #radar {
   width: 116px;
   height: 116px;
@@ -1837,16 +1846,19 @@ body:has(#title.hidden) #upd.ready {
    chips along the top (free in Free flight), so the card no longer grows
    with the team count into the stick; and the About card fits. */
 @media (max-height: 520px) {
-  /* between the card (left) and the pause/CAM buttons and radar (right),
-     two columns of three-letter names (hud.js teamPanel): nine teams at
-     most, so five lines at most, above the warning line */
+  /* under the button row, which reaches nearly to the card, and between the
+     card (left) and the radar (right): three columns of three-letter names
+     (hud.js drawTeams), so nine teams at most are three lines at most, above
+     the warning line */
   body.touch #hTeams {
     position: fixed;
-    top: calc(8px + var(--st));
+    top: calc(62px + var(--st));
     left: calc(220px + var(--sl));
-    right: calc(276px + var(--sr));
+    right: calc(136px + var(--sr));
+    width: fit-content;
+    margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(2, max-content);
+    grid-template-columns: repeat(3, max-content);
     justify-content: center;
     gap: 1px 6px;
     padding: 3px 6px;
@@ -1862,6 +1874,17 @@ body:has(#title.hidden) #upd.ready {
   body.touch #hTeams .row span:first-child {
     min-width: 0;
   }
+  /* The narrowest (an iPhone SE, 667 px): nine ghosts still clear of the
+     radar, and CHAT, hard by the pause button, of the card. */
+  @media (max-width: 700px) {
+    body.touch #hTeams {
+      font-size: 9px;
+      column-gap: 2px;
+    }
+    #bChat {
+      right: calc(397px + var(--sr));
+    }
+  }
   .aboutLogo {
     width: 64px;
     height: 64px;
@@ -1870,6 +1893,9 @@ body:has(#title.hidden) #upd.ready {
   /* the warning line below the team strip */
   body.touch #warn {
     top: calc(96px + var(--st));
+  }
+  body.touch:has(#hTeams:not(.hidden)) #warn {
+    top: calc(124px + var(--st));
   }
   /* the banner clear of the card at the left (and so of the right-hand
      column too) */
