@@ -56,6 +56,11 @@ const VERSIONS = {
     maps: "field sky arctic zeppelin volcano city sea storm night canyon",
     planes: "kite hornet lancer brute",
   },
+  // Quick chat: "qc" carries a line's number.
+  11: {
+    maps: "field sky arctic zeppelin volcano city sea storm night canyon",
+    planes: "kite hornet lancer brute",
+  },
 };
 
 test("new maps or planes mean a new protocol version", () => {

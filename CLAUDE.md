@@ -76,6 +76,12 @@ suites run:
     damage tally, and names the taker as `cap` in its `down`. Banners are
     drawn from each plane's flown path; nothing about them travels. The
     timer is real time from the "go"; a fin from anyone ends it everywhere.
+  - **Quick chat** (`chat.js`, `QUICK_CHAT` in `constants.js`): in a match
+    only, Q or the chat button opens a row of eight preset lines; only a
+    line's number travels (`qc`), never text, so there is no user content
+    to moderate. A build-time switch, `QUICK_CHAT` (Makefile, and the repo's
+    Actions variable in `ci.yml`/`release.yml`, read by `net/config.js`
+    `quickChat`), leaves it out when 0; unset, it is in. Not a user setting.
   - **Tests.** `net-dogfight`, `net-raid`, `net-ctf` and `net-endless` play
     matches against scripted players (`tests/fake-server.js`), `banner`
     covers the banners, and `server/tests` covers the room rules.
@@ -222,6 +228,7 @@ Rules that follow from this:
 - `util`
 - `remote`: the other players' planes, drawn from their updates
 - `banner`: Capture the Flag's towed banners and minis, and flying into one
+- `chat`: quick chat's row of lines, and the others' over their planes
 - `scores`: the player's id, initials and match name; the one-player board's
   client; the team-game group boards and their merge
 - `scoreboard`: the scoreboards on screen

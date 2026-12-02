@@ -99,6 +99,7 @@ import { net, myTeam, isMode } from "./net/bus.js";
 import { beginMatch, matchFrame, outOfPlanes } from "./net/match.js";
 import { ctf, resetCtf, isCtf, mayGhost, FORCED } from "./net/ctf.js";
 import { clearBanners, bannerOf } from "./banner.js";
+import { initChat, chatOpen, toggleChat, sendChat, bubbleOf } from "./chat.js";
 import { TEAM, MODES } from "./net/teams.js";
 import { PLANES } from "./constants.js";
 import {
@@ -1046,6 +1047,12 @@ function initUI() {
     stepPlane(1);
     focusView();
   });
+  for (const id of ["bChat", "bChatK"])
+    $(id).addEventListener("click", () => {
+      toggleChat();
+      focusView();
+    });
+  $("qcRow").addEventListener("click", focusView);
   $("fpBanner").addEventListener("click", () => {
     chooseFlight(false);
     focusView();
@@ -1170,7 +1177,11 @@ export function boot({ createRenderer }) {
     repairKey,
     repairMove,
     toggleGhost: () => chooseFlight(!P.ghost),
+    chatOpen,
+    toggleChat,
+    sendChat,
   });
+  initChat();
   initUI();
   initHud();
 
@@ -1225,6 +1236,7 @@ export function boot({ createRenderer }) {
     camera,
     ctf,
     bannerOf,
+    bubbleOf,
   };
   return true;
 }

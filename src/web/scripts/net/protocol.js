@@ -59,6 +59,8 @@
 //                                      on to the plane in seat `to`
 //   ek     {i, by}                     my flyer i is down; by: the seat that
 //                                      gets the kill
+//   qc     {i}                         quick chat: line i (constants.js
+//                                      QUICK_CHAT), never any text
 //   fin    {id, sc, o, fl}             my match is over: its id, my final
 //                                      score, whether I was out (o: 1), and
 //                                      the teams whose flags I saw fall; the
@@ -80,11 +82,11 @@ import { PLANES } from "../constants.js";
 // Bump it whenever a message changes shape, and whenever the maps or planes
 // change (constants.js MAPS, PLANES): builds with different maps would fly
 // different worlds. tests/net-protocol.test.js holds each version's.
-export const PROTO = 10;
+export const PROTO = 11;
 
 // Messages worth nothing late: shown (or, for a flyer, counted) as they
 // arrive, so net/link.js does not resend them after a data channel dies.
-export const TRANSIENT = new Set(["f", "b", "ef", "ms", "eh"]);
+export const TRANSIENT = new Set(["f", "b", "ef", "ms", "eh", "qc"]);
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const r4 = (v) => Math.round(v * 10000) / 10000;

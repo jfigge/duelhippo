@@ -289,6 +289,20 @@ export const INVERT_KEY = "duelhippo.invert";
 // Steering by tilting the phone rather than the touch stick: "1" for tilt.
 export const TILT_KEY = "duelhippo.tilt";
 
+// Quick chat's lines (chat.js), in the order the row shows them. Only a
+// line's number travels, so the others' builds show their own copy:
+// changing a line here changes it for everyone on this build.
+export const QUICK_CHAT = [
+  "Bandit on your six!",
+  "Cover me!",
+  "Nice shot!",
+  "Missed me!",
+  "Going in for the flag!",
+  "Oops!",
+  "Well flown",
+  "Good game",
+];
+
 // Flight assist for the arrow keys: "1" for on.
 export const ASSIST_KEY = "duelhippo.assist";
 

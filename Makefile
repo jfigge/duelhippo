@@ -44,6 +44,9 @@ PHONE    ?=
 # two-player.
 NET_URL     ?=
 SERVER_PORT ?= 8787
+# Quick chat in a match: on unless 0 (or false, off). CI reads the GitHub
+# repo's Actions variable QUICK_CHAT the same way.
+QUICK_CHAT  ?=
 -include $(WORKSPACE)/dev.env
 
 # ── Release signing ───────────────────────────────────────────────────────────
@@ -167,16 +170,16 @@ install: $(SRC_DIR)/node_modules
 debug: install
 	@cd "$(SRC_DIR)" && DEV_PORT=$(WEB_PORT) INSPECT=$(INSPECT) DEVTOOLS=$(DEVTOOLS) \
 		UNLOCK=$(UNLOCK) \
-		VITE_NET_URL="$(NET_URL)" \
+		VITE_NET_URL="$(NET_URL)" VITE_QUICK_CHAT="$(QUICK_CHAT)" \
 		USER_DATA_DIR="$(DATA_DIR)" node tools/dev-electron.mjs
 
 web: install
-	@cd "$(SRC_DIR)" && WEB_PORT=$(WEB_PORT) VITE_NET_URL="$(NET_URL)" \
+	@cd "$(SRC_DIR)" && WEB_PORT=$(WEB_PORT) VITE_NET_URL="$(NET_URL)" VITE_QUICK_CHAT="$(QUICK_CHAT)" \
 		"$(BIN)/vite" --host $(WEB_HOST) --open $(if $(filter 1,$(UNLOCK)),"/?unlock","/")
 
 # ─── Build ────────────────────────────────────────────────────────────────────
 web-build: install
-	@cd "$(SRC_DIR)" && VITE_NET_URL="$(NET_URL)" "$(BIN)/vite" build
+	@cd "$(SRC_DIR)" && VITE_NET_URL="$(NET_URL)" VITE_QUICK_CHAT="$(QUICK_CHAT)" "$(BIN)/vite" build
 	@echo "  → $(WWW_DIR)/"
 
 web-preview: web-build
@@ -493,7 +496,7 @@ ios-live: ios-sync
 		c.server = { url: "http://$(LIVE_HOST):$(WEB_PORT)", cleartext: true }; \
 		fs.writeFileSync(f, JSON.stringify(c, null, 2));'
 	@cd "$(SRC_DIR)" && { \
-		WEB_PORT=$(WEB_PORT) VITE_NET_URL="$(NET_URL)" "$(BIN)/vite" --host 0.0.0.0 & vite=$$!; \
+		WEB_PORT=$(WEB_PORT) VITE_NET_URL="$(NET_URL)" VITE_QUICK_CHAT="$(QUICK_CHAT)" "$(BIN)/vite" --host 0.0.0.0 & vite=$$!; \
 		trap 'kill $$vite 2>/dev/null' EXIT INT TERM; \
 		until curl -s -o /dev/null http://localhost:$(WEB_PORT)/; do sleep 0.3; done; \
 		$(MAKE) -s -C "$(WORKSPACE)" ios-launch DEVICE="$(DEVICE)" || exit 1; \

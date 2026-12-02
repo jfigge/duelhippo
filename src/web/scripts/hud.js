@@ -38,6 +38,7 @@ import { net, isMode, myTeam } from "./net/bus.js";
 import { TEAM } from "./net/teams.js";
 import { run, COURSES, LIMITS, clock } from "./course.js";
 import { ctf, isCtf, mayGhost } from "./net/ctf.js";
+import { updChat } from "./chat.js";
 
 let hudT = 0,
   warnT = 0,
@@ -100,6 +101,7 @@ function earned() {
 
 export function hud(dt) {
   tickMsg(dt);
+  updChat(dt);
   $("hud").classList.toggle("ads", game.state === "play" && aiming());
   if (tagT > 0 && (tagT -= dt) <= 0) $("planeTag").classList.remove("on");
   if (game.state !== "play") return;

@@ -80,6 +80,7 @@ import { TEAM } from "./teams.js";
 import { recordMatch, MAX_SCORE } from "../scores.js";
 import { ctf, isCtf, capture } from "./ctf.js";
 import { tow, touches, sweep } from "../banner.js";
+import { heardChat } from "../chat.js";
 
 const SEND_EVERY_MS = 50;
 const COLLIDE = 6.5; // the prototype's mid-air distance
@@ -497,6 +498,8 @@ export function matchMessage(m, from, n) {
       return;
     case "ek":
       return theirKill(m, from, n);
+    case "qc":
+      return heardChat(from, m.i);
   }
 }
 

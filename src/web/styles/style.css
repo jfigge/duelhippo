@@ -606,8 +606,78 @@ body.touch[data-mode="free"] #planeTag {
   font-size: 13px;
 }
 body.touch .hint,
-body.touch #help {
+body.touch #help,
+body.touch #bChatK {
   display: none;
+}
+/* Quick chat (chat.js): the keyboard's button, bottom left; the row of
+   lines along the top, in place of the message banner (and, on a landscape
+   phone, the team chips) while it is open; and each line over its plane. */
+#bChatK {
+  position: absolute;
+  left: calc(14px + var(--sl));
+  bottom: calc(10px + var(--sb));
+  pointer-events: auto;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--glass);
+  color: var(--ink);
+  font: 700 13px var(--sans);
+  cursor: pointer;
+}
+#qcRow {
+  position: absolute;
+  left: 50%;
+  top: calc(12px + var(--st));
+  transform: translateX(-50%);
+  /* Between the readouts card and the radar where there is room. */
+  width: clamp(300px, calc(100vw - 520px), 760px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: auto;
+  z-index: 5;
+}
+#qcRow button {
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--glass);
+  color: var(--ink);
+  font: 700 13px var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#qcRow button:hover {
+  border-color: var(--cy);
+}
+#qcRow kbd {
+  margin-right: 6px;
+}
+body.touch #qcRow {
+  width: clamp(260px, calc(100vw - 440px), 760px);
+}
+body.touch #qcRow kbd {
+  display: none;
+}
+body.qcOpen #msg,
+body.touch.qcOpen #hTeams {
+  visibility: hidden;
+}
+#qcBubbles .qcBubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--glass);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--ink);
+  font: 700 13px var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* touch controls */
@@ -753,6 +823,10 @@ body[data-mode="classic"] #bMsl {
   background: rgba(255, 176, 48, 0.6);
   border-color: rgba(255, 220, 140, 0.9);
 }
+/* Quick chat (chat.js), in a match: under the pause button. */
+#bChat {
+  top: calc(50% + 58px);
+}
 /* A landscape phone is too short for the CAM / pause pair at mid-height: on
    an iPhone (390 px tall) the pause button lands on the top of the throttle
    slider, so pushing to full throttle pauses the game. Move them, and the
@@ -785,6 +859,10 @@ body[data-mode="classic"] #bMsl {
   }
   body[data-mode="free"] #bPause {
     right: calc(338px + var(--sr));
+  }
+  #bChat {
+    top: calc(12px + var(--st));
+    right: calc(404px + var(--sr));
   }
 }
 body.touch #card {

@@ -105,6 +105,11 @@ every player connects to every other.
     captured, until it dives into the ground. The organiser sets the timer,
     3 to 30 minutes (5 to start); the most captures when it runs out wins,
     and the result lists every player's.
+- **Quick chat:** in a match, the chat button (or <kbd>Q</kbd>) opens a row
+  of eight preset lines along the top; pick one (or press <kbd>1</kbd>–<kbd>8</kbd>)
+  and it shows for a moment over your plane on everyone's screen. There is
+  no open text or voice chat. Builds leave it out with `QUICK_CHAT=0` (the
+  Makefile, or the GitHub repo's Actions variable for CI builds).
 - **Speed:** a match runs at the organiser's game speed, and it can't be
   paused.
 - **One-player games** are unchanged.

@@ -114,9 +114,13 @@
         Free: hold the sights on a plane 3 s to lock, <kbd>R</kbd> missile<br />
         <kbd>I</kbd> invert · <kbd>M</kbd> sound · <kbd>G</kbd> fullscreen ·
         <kbd>P</kbd> pause<br />
-        <kbd>-</kbd><kbd>=</kbd> game speed (one player only)
+        <kbd>-</kbd><kbd>=</kbd> game speed (one player only) ·
+        <kbd>Q</kbd> quick chat (a match), then <kbd>1</kbd>–<kbd>8</kbd>
       </div>
       <div class="hint">H controls · P pause</div>
+      <button id="bChatK" class="hidden">Chat <kbd>Q</kbd></button>
+      <div id="qcRow" class="hidden" role="group" aria-label="Quick chat"></div>
+      <div id="qcBubbles"></div>
     </div>
 
     <div id="touchui" class="hidden">
@@ -134,6 +138,9 @@
       <button id="bWx" class="mini" aria-label="Weather: Sunny">SUN</button>
       <button id="bCam" class="mini">CAM</button>
       <button id="bPause" class="mini" aria-label="Pause">II</button>
+      <button id="bChat" class="mini hidden" aria-label="Quick chat">
+        CHAT
+      </button>
     </div>
 
     <section id="title" class="ov">
