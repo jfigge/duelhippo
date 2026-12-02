@@ -4,6 +4,7 @@ One line per commit, newest first. `make release` adds each version's "Release" 
 
 ## Unreleased
 
+- App Store screenshots for the 6.3" iPhone
 - App Store screenshots, and `make store-shots` to retake them
 - On a phone, the team scores and the Classic strip map no longer sit under the buttons
 - make ios-upload uses the herd's App Store Connect key when release.env names none

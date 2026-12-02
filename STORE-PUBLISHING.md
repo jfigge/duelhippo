@@ -103,12 +103,14 @@ WebRTC's standard encryption, which is exempt.
 1. **Store listing.** On the iOS version page (`1.0.0`). Every field's text,
    checked against its length limit, is in
    [`store/listing.md`](store/listing.md): copy it from there.
-   - **Screenshots.** Landscape, since the game is landscape only. A 6.9"
-     iPhone set (2868×1320) and a 13" iPad set (2752×2064) are required,
-     because the app runs on iPad too (`TARGETED_DEVICE_FAMILY = 1,2`). Drag
-     them in, in order, from `store/screenshots/iphone-6.9/` and
-     `store/screenshots/ipad-13/`. To retake them after the game's look
-     changes:
+   - **Screenshots.** Landscape, since the game is landscape only. Each slot
+     refuses any size but its own. Drag them in, in order:
+     - iPhone 6.9": `store/screenshots/iphone-6.9/` (2868×1320)
+     - iPhone 6.1" or 6.3": `store/screenshots/iphone-6.3/` (2622×1206)
+     - iPad 13": `store/screenshots/ipad-13/` (2752×2064), required because
+       the app runs on iPad too (`TARGETED_DEVICE_FAMILY = 1,2`)
+
+     To retake them after the game's look changes:
 
      ```sh
      make store-shots                  # or SHOTS="--only ipad-13,04-classic"

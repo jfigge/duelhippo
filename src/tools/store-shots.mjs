@@ -65,6 +65,13 @@ const SETS = {
     touch: true,
     safe: { top: 0, left: 62, right: 62, bottom: 20 },
   },
+  "iphone-6.3": {
+    w: 874,
+    h: 402,
+    scale: 3,
+    touch: true,
+    safe: { top: 0, left: 62, right: 62, bottom: 20 },
+  },
   "ipad-13": {
     w: 1376,
     h: 1032,
@@ -562,9 +569,11 @@ const SCENES = {
     document.querySelector('[data-lmap="canyon"]').click();
     document.activeElement?.blur?.();
     g.settle(120);
-    // A phone shows part of the card: the code, the maps and the teams.
+    // A phone shows part of the card: the code, the maps and the teams. The
+    // 6.3" screen only just has room for them.
     if (touch && window.innerHeight < 520)
-      document.getElementById("online").scrollTop = 51;
+      document.getElementById("online").scrollTop =
+        window.innerHeight < 420 ? 60 : 51;
   },
 };
 

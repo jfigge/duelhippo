@@ -89,10 +89,11 @@ All landscape: the game is landscape only.
 | Device | Size | Required |
 | --- | --- | --- |
 | iPhone 6.9" | 2868 × 1320 | yes |
+| iPhone 6.1" or 6.3" | 2622 × 1206 | yes |
 | iPad 13" | 2752 × 2064 | yes (the app runs on iPad) |
 | Mac | 2880 × 1800 | yes |
 
-The same seven on each, in `store/screenshots/<iphone-6.9, ipad-13 or mac>/`, uploaded in this order (the first three show in search results). `make store-shots` retakes them.
+The same seven on each, in `store/screenshots/<iphone-6.9, iphone-6.3, ipad-13 or mac>/`, uploaded in this order (the first three show in search results). `make store-shots` retakes them.
 
 1. `01-dogfight`: Solo-player, on a magenta flyer's tail
 2. `02-night-raid`: searchlights over the town
