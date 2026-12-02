@@ -367,13 +367,15 @@ ios-archive ios-upload mas mas-dev: NET_URL := $(or $(strip $(NET_URL)),$(STORE_
 
 # The herd's App Store Connect API key (Chip Hippo's and ViewHippo's), for
 # uploading and submitting when release.env names none. altool and
-# asc-submit.mjs read it from ~/.appstoreconnect/private_keys. The archive's
-# signing is left alone: on this Mac it stays with Xcode's account.
+# asc-submit.mjs read it from ~/.appstoreconnect/private_keys; xcodebuild
+# takes it through ASC_AUTH, so ios-upload (and the ios-archive it builds
+# first) never depends on Xcode's signed-in account, which fails the export
+# with "Failed to Use Accounts" when it has lapsed.
 ASC_KEY_ID    ?= X3M2YK7357
 ASC_ISSUER_ID ?= 245bb0e6-5b7e-47e4-946b-60e8ee1bc19c
-mas-upload ios-submit: export APPLE_API_KEY := $(or $(strip $(APPLE_API_KEY)),$(HOME)/.appstoreconnect/private_keys/AuthKey_$(ASC_KEY_ID).p8)
-mas-upload ios-submit: export APPLE_API_KEY_ID := $(or $(strip $(APPLE_API_KEY_ID)),$(ASC_KEY_ID))
-mas-upload ios-submit: export APPLE_API_ISSUER := $(or $(strip $(APPLE_API_ISSUER)),$(ASC_ISSUER_ID))
+mas-upload ios-submit ios-upload: export APPLE_API_KEY := $(or $(strip $(APPLE_API_KEY)),$(HOME)/.appstoreconnect/private_keys/AuthKey_$(ASC_KEY_ID).p8)
+mas-upload ios-submit ios-upload: export APPLE_API_KEY_ID := $(or $(strip $(APPLE_API_KEY_ID)),$(ASC_KEY_ID))
+mas-upload ios-submit ios-upload: export APPLE_API_ISSUER := $(or $(strip $(APPLE_API_ISSUER)),$(ASC_ISSUER_ID))
 #
 # Signing is automatic for team 2C564TQ2FY. On this Mac, Xcode's own signed-in
 # account does it. In CI there is no account, so the App Store Connect API key
@@ -389,7 +391,8 @@ IOS_EXPORT   := $(WORKSPACE)/build/ios/export
 ifeq ($(strip $(BUILD_NUMBER)),)
 BUILD_NUMBER := $(shell date -u +%y%j%H%M)
 endif
-ASC_AUTH := $(if $(strip $(APPLE_API_KEY)),-authenticationKeyPath "$(APPLE_API_KEY)" \
+# Recursive (=), so a recipe sees the key fallback above.
+ASC_AUTH = $(if $(strip $(APPLE_API_KEY)),-authenticationKeyPath "$(APPLE_API_KEY)" \
 	-authenticationKeyID "$(APPLE_API_KEY_ID)" -authenticationKeyIssuerID "$(APPLE_API_ISSUER)")
 
 # ios-sync rewrites the app's capacitor.config.json, so an archive never

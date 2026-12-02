@@ -2,6 +2,10 @@
 
 One line per commit, newest first. `make release` adds each version's "Release" commit.
 
+## Unreleased
+
+- make ios-upload uses the herd's App Store Connect key when release.env names none
+
 ## 1.0.0
 
 - Store listing: Capture the Flag, quick chat and Flight assist
