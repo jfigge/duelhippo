@@ -70,7 +70,7 @@ suites run:
     winners. Losing your own connection ends the match with no result.
   - **What travels.** Other machines re-fire shots and bombs only for show.
     The message list is in `net/protocol.js`.
-  - **Tests.** `net-dogfight`, `net-flag` and `net-endless` play matches
+  - **Tests.** `net-dogfight`, `net-raid` and `net-endless` play matches
     against scripted players (`tests/fake-server.js`), and `server/tests`
     covers the room rules.
 - **Plane types** (`PLANES` in `constants.js`, `missiles.js`): four planes,

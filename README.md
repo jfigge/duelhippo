@@ -62,7 +62,7 @@ on their devices.
   hash, so the same friends meeting again see their board, and a different
   line-up (three of the four, say) sees a different one. Raw ids never leave
   the device, so a friend can't post to the one-player board as you.
-- Dogfights rank by the best single score; Bomb the flag and Endless
+- Dogfights rank by the best single score; Base Raid and Endless
   enemies by the best team's total.
 - Each player keeps a copy. As the group gathers in the lobby, everyone
   sends theirs and keeps them all merged, so a lost copy comes back.
@@ -84,7 +84,7 @@ every player connects to every other.
 - **Games:**
   - **Dogfight:** three planes each. A team is out when all its players
     are; the last team flying wins.
-  - **Bomb the flag:** each team has a flag beside its airfield. Planes are
+  - **Base Raid:** each team has a flag beside its airfield. Planes are
     unlimited while your flag stands; when it falls your team is out. The
     last flag standing wins.
   - **Endless enemies:** every player's machine flies one magenta flyer,

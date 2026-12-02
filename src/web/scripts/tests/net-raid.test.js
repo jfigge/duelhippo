@@ -17,7 +17,7 @@
  * with Duel Hippo. If not, see <https://www.gnu.org/licenses/>.
  */
 
-// net-flag.test.js — Bomb the flag from seat 1 of two: flags at every field,
+// net-raid.test.js — Base Raid from seat 1 of two: flags at every field,
 // damage that adds up whoever deals it, our own flag safe from us with
 // friendly fire off, and both ways a match can end.
 
@@ -66,7 +66,7 @@ test("a flag game: one flag per team, beside its field", async () => {
     t: "setup",
     v: PROTO,
     layout: "2x1",
-    mode: "flag",
+    mode: "raid",
     map: "field",
     ff: false,
     speed: 1,

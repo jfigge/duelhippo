@@ -44,7 +44,7 @@
 //
 //   Dogfight          three planes each; a team is out when all its players
 //                     are; the last team flying wins
-//   Bomb the flag     planes without end, while the team's flag stands; the
+//   Base Raid         planes without end, while the team's flag stands; the
 //                     last flag standing wins
 //   Endless enemies   three planes each, then fly on as a ghost that can only
 //                     bomb the town; over when every player is out of planes,
@@ -198,7 +198,7 @@ function markOut(seat, announce = false) {
 
 // A team's flag is down (world.js): that team is out at once.
 function flagFell(team) {
-  if (!isMode("flag") || flagsDown.has(team)) return;
+  if (!isMode("raid") || flagsDown.has(team)) return;
   flagsDown.add(team);
   for (const p of net.roster.values())
     if (p.team === team) {
@@ -226,7 +226,7 @@ function teamsIn() {
   const alive = new Set();
   for (const p of net.roster.values()) {
     if (gone.has(p.seat)) continue;
-    if (isMode("flag") ? flagsDown.has(p.team) : out.has(p.seat)) continue;
+    if (isMode("raid") ? flagsDown.has(p.team) : out.has(p.seat)) continue;
     alive.add(p.team);
   }
   return alive;
@@ -242,7 +242,7 @@ function teamsLeft() {
   for (const p of net.roster.values()) {
     const fin = fins.get(p.seat);
     if (p.seat !== net.seat && !fin && gone.has(p.seat)) continue;
-    if (isMode("flag") ? down.has(p.team) : out.has(p.seat) || fin?.o) continue;
+    if (isMode("raid") ? down.has(p.team) : out.has(p.seat) || fin?.o) continue;
     alive.add(p.team);
   }
   return alive;

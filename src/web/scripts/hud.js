@@ -114,7 +114,7 @@ export function hud(dt) {
   if (!net.on) earned();
   const alt = Math.max(0, P.pos.y - groundY(P.pos.x, P.pos.z, P.pos.y) - GEAR);
   $("hScore").textContent = S.score;
-  $("hLives").textContent = isMode("flag")
+  $("hLives").textContent = isMode("raid")
     ? S.lives > 0
       ? "∞"
       : 0
@@ -288,7 +288,7 @@ function drawStrip() {
 }
 
 // The HUD's team rows: each team's colour, score, and how many of its
-// players are still flying (or, in Bomb the flag, whether its flag stands).
+// players are still flying (or, in Base Raid, whether its flag stands).
 function teamPanel() {
   const scores = teamScores();
   const rows = [];
@@ -299,7 +299,7 @@ function teamPanel() {
       p.seat === net.seat ? !P.ghost && S.lives > 0 : !remotes.get(p.seat)?.out,
     ).length;
     const flag = targets.find((x) => x.kind === "flag" && x.side === t);
-    const state = isMode("flag")
+    const state = isMode("raid")
       ? flag && flag.alive
         ? "FLAG"
         : "OUT"

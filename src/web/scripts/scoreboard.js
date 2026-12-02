@@ -180,11 +180,11 @@ export function initScoreboard() {
 }
 
 // ── Team games ──────────────────────────────────────────────────────────────
-// `board` is a group's {dogfight, flag, endless}; `mode` picks which list;
+// `board` is a group's {dogfight, raid, endless}; `mode` picks which list;
 // `mine` is this player's hash, `fresh` a match to mark as just played.
 const TITLE = {
   dogfight: "Your best dogfights",
-  flag: "Your best flag games",
+  raid: "Your best Base Raid games",
   endless: "Your best endless games",
 };
 

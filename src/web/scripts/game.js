@@ -226,8 +226,8 @@ export function startGame(m) {
     score: 0,
     kills: 0,
     wave: 0,
-    // Bomb the flag: planes without end while the flag stands.
-    lives: isMode("flag") ? 99 : 3,
+    // Base Raid: planes without end while the flag stands.
+    lives: isMode("raid") ? 99 : 3,
     rebuildT: 0,
     spawnT: 3,
     flown: PLANES.map(() => 0),
@@ -251,14 +251,14 @@ export function startGame(m) {
     h.alive = true;
     h.g.visible = true;
   }
-  // A team game's targets: the town for Endless enemies, the flags for Bomb
-  // the flag, nothing for a dogfight.
+  // A team game's targets: the town for Endless enemies, the flags for Base
+  // Raid, nothing for a dogfight.
   buildTargets(
     course
       ? []
       : !net.on || isMode("endless")
         ? undefined
-        : isMode("flag")
+        : isMode("raid")
           ? flagDefs()
           : [],
   );
@@ -519,7 +519,7 @@ let ownSpeed = null;
 
 const INTRO = {
   dogfight: "Take off and shoot the other teams down. Last team flying wins",
-  flag: "Bomb the other teams' flags, and guard your own",
+  raid: "Bomb the other teams' flags, and guard your own",
   endless: "Shoot down the magenta flyers. The team with the most points wins",
 };
 

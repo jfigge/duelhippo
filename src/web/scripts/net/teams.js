@@ -45,7 +45,7 @@ export const layout = (id) => LAYOUTS.find((l) => l.id === id) || null;
 
 export const MODES = {
   dogfight: "Dogfight",
-  flag: "Bomb the flag",
+  raid: "Base Raid",
   endless: "Endless enemies",
 };
 
@@ -53,7 +53,7 @@ export const MODES = {
 // mode picker. net/match.js has the full version.
 export const RULES = {
   dogfight: "Three planes each. The last team flying wins.",
-  flag: "Planes without end while your flag stands. Bomb the other flags; the last flag standing wins.",
+  raid: "Planes without end while your flag stands. Bomb the other flags; the last flag standing wins.",
   endless:
     "Shoot down the magenta flyers; the team with the most wins. Out of planes, you fly on as a ghost and bomb the town.",
 };

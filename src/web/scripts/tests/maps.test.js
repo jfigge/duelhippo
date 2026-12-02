@@ -334,7 +334,7 @@ test("a team game on the Sea: the organiser's map, a carrier each", async () => 
   w.document.querySelector('[data-lmap="sea"]').click();
   assert.equal(lastSetup().map, "sea");
   assert.match($("onDesc").textContent, /Sea/);
-  w.document.querySelector('[data-gmode="flag"]').click();
+  w.document.querySelector('[data-gmode="raid"]').click();
   $("onStart").click();
   await tick(3200);
   assert.equal(duel.state, "play");

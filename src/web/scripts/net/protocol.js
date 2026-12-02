@@ -78,7 +78,7 @@ import { PLANES } from "../constants.js";
 // Bump it whenever a message changes shape, and whenever the maps or planes
 // change (constants.js MAPS, PLANES): builds with different maps would fly
 // different worlds. tests/net-protocol.test.js holds each version's.
-export const PROTO = 8;
+export const PROTO = 9;
 
 // Messages worth nothing late: shown (or, for a flyer, counted) as they
 // arrive, so net/link.js does not resend them after a data channel dies.

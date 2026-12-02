@@ -45,6 +45,11 @@ const VERSIONS = {
     maps: "field sky arctic zeppelin volcano city sea storm night canyon",
     planes: "kite hornet lancer brute",
   },
+  // Bomb the flag became Base Raid: the mode is "raid" in setups and boards.
+  9: {
+    maps: "field sky arctic zeppelin volcano city sea storm night canyon",
+    planes: "kite hornet lancer brute",
+  },
 };
 
 test("new maps or planes mean a new protocol version", () => {
