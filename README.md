@@ -77,7 +77,7 @@ every player connects to every other.
   up to eight friends type it in. Whoever made it organises (if they leave,
   the next player in takes over).
 - **Teams:** the organiser picks a layout: 4×2, 3×3, 3×2, 2×4, 2×3, 2×2,
-  or 2 to 8 solo players. Players tap a team to join it. Every team has its
+  or 2 to 9 solo players. Players tap a team to join it. Every team has its
   own airfield, round a ring; team games are all Free flight.
 - **Friendly fire:** off by default. Off, teammates' rounds and collisions
   can't hurt you, and your team can't bomb its own flag.
@@ -92,6 +92,19 @@ every player connects to every other.
     scores for your team. Out of planes, you fly on as a ghost: you can't
     shoot or be hurt, but you can bomb the magenta town for points. It ends
     when every player is out of planes; the team with the most points wins.
+  - **Capture the Flag:** every player for themselves, each with their own
+    airfield and planes without end, towing a long banner in their colour.
+    Fly into another player's banner to capture it: their plane is lost.
+    Shoot a banner plane down (or hurt it before it crashes) and whoever did
+    it the most damage takes the banner, the first to hit on a tie; a plane
+    nobody hit gives nobody anything. Captured banners trail behind the
+    capturer as half-length minis, fanned out side by side, and stay theirs:
+    capturing someone takes only their own banner. The first three flights
+    tow a banner; after that, stopped on the runway, <kbd>V</kbd> (or a
+    tap) picks a banner or a ghost flight, which can't capture or be
+    captured, until it dives into the ground. The organiser sets the timer,
+    3 to 30 minutes (5 to start); the most captures when it runs out wins,
+    and the result lists every player's.
 - **Speed:** a match runs at the organiser's game speed, and it can't be
   paused.
 - **One-player games** are unchanged.

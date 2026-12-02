@@ -236,12 +236,13 @@ export async function flushSolo() {
 }
 
 // ── Team games: the group boards ────────────────────────────────────────────
-// A group's board: {dogfight, raid, endless}, ten matches in each. An entry
+// A group's board: {dogfight, raid, endless, ctf}, ten matches in each. An entry
 // is one finished match:
 //   {id, at, m, p: [[hash, name, score, team], …], w: winning team | null}
 // Dogfights rank by the best single score in them; Base Raid and Endless
-// enemies by the best team's total. A tie goes to the earlier match.
-export const BOARD_MODES = ["dogfight", "raid", "endless"];
+// enemies by the best team's total (in Capture the Flag every team is one
+// player, so that is the best player's captures). A tie goes to the earlier match.
+export const BOARD_MODES = ["dogfight", "raid", "endless", "ctf"];
 const MAX_PLAYERS = 9;
 
 export const teamTotals = (e) => {
@@ -265,7 +266,7 @@ function cleanEntry(e, members) {
   for (const x of e.p) {
     if (!Array.isArray(x) || !HEX64.test(x[0])) return null;
     if (!Number.isInteger(x[2]) || x[2] < 0 || x[2] > MAX_SCORE) return null;
-    if (!Number.isInteger(x[3]) || x[3] < 0 || x[3] > 7) return null;
+    if (!Number.isInteger(x[3]) || x[3] < 0 || x[3] >= MAX_PLAYERS) return null;
     p.push([x[0], cleanName(x[1]) || "Pilot", x[2], x[3]]);
   }
   // Exactly this group's players, once each.

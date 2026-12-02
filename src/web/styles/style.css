@@ -365,6 +365,46 @@ body.touch #planes i.tk {
 #planes button:hover {
   border-color: var(--cy);
 }
+/* Capture the Flag, after the first flights: banner or ghost, chosen on
+   the runway above the plane picker (V, or a tap). */
+#flightPick {
+  position: absolute;
+  left: 50%;
+  bottom: calc(176px + var(--sb));
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+#flightPick span {
+  color: var(--cy);
+  font: 700 12px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+#flightPick span i {
+  margin-left: 6px;
+  font-style: normal;
+}
+#flightPick button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--glass);
+  color: var(--dim);
+  font: 800 13px var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#flightPick button.on {
+  border-color: var(--cy);
+  color: var(--cy);
+}
 /* The plane just picked, for a few seconds (hud.js showPlane): in the top
    right corner, under the radar in free flight. */
 #planeTag {
@@ -1423,6 +1463,9 @@ body.touch .tk {
   padding: 4px 8px;
   border-radius: 8px;
 }
+#oPlaces li {
+  grid-template-columns: 3ch minmax(0, 1fr) auto auto;
+}
 .board li.mine {
   background: rgba(255, 230, 107, 0.08);
   outline: 1.5px solid var(--yl);
@@ -1497,7 +1540,8 @@ body.touch .tk {
 }
 
 /* ── Team games ──────────────────────────────────────────────────────────── */
-#onLayout {
+#onLayout,
+#onTimer {
   flex: 1;
   min-height: 44px;
   background: var(--card);
@@ -1506,6 +1550,9 @@ body.touch .tk {
   color: var(--ink);
   font: 700 14px/1.3 var(--sans);
   padding: 0 10px;
+}
+#onTimer {
+  flex: 0 0 auto;
 }
 #onFF.on {
   border-color: var(--mg);

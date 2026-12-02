@@ -87,6 +87,7 @@ import {
 } from "./world.js";
 import { fire } from "./weapons.js";
 import { net, send, myTeam } from "./net/bus.js";
+import { isCtf, newFlight, creditFor, capture, mayGhost } from "./net/ctf.js";
 import { v3 } from "./net/protocol.js";
 import { TEAM } from "./net/teams.js";
 
@@ -175,6 +176,12 @@ function setKind(k) {
 export const crashAt = new V();
 
 export function resetPlayer() {
+  // Capture the Flag: every flight starts with a banner; a ghost picks
+  // again on the runway (flyGhost).
+  if (isCtf()) {
+    P.ghost = false;
+    newFlight();
+  }
   setKind(opt.plane);
   P.base = HOME;
   P.hitBy = null;
@@ -514,7 +521,12 @@ export function updPlayer(dt) {
   if (inp.fire && P.gunCd <= 0 && !dead) {
     if (P.ghost) {
       P.gunCd = 1.5;
-      say("Ghosts can't shoot. Bomb the town for your team!", 1.4);
+      say(
+        isCtf()
+          ? "Ghosts can't shoot. Dive into the ground to fly a banner again"
+          : "Ghosts can't shoot. Bomb the town for your team!",
+        1.4,
+      );
     } else if (P.ammo >= 1) {
       P.gunCd = pt.cadence;
       P.ammo--;
@@ -660,6 +672,17 @@ export function idleAtHome() {
   );
 }
 
+// Capture the Flag, after the first flights: fly this one as a ghost (or
+// with a banner after all), chosen stopped on the runway. True if it changed.
+export function flyGhost(on) {
+  if (game.state !== "play" || game.paused || !mayGhost() || !idleAtHome())
+    return false;
+  if (P.ghost === on) return false;
+  P.ghost = on;
+  ghostly(P.obj, on);
+  return true;
+}
+
 // Swap to plane type `k`. What is aboard keeps its share of the new plane's
 // load, so a swap refills nothing; service tops it up. True if it happened.
 export function pickPlane(k) {
@@ -722,14 +745,22 @@ function service(dt) {
     sfx.tick();
 }
 
-export function crash(pos, why) {
+// `toucher`: Capture the Flag, the seat that flew into this plane's banner.
+export function crash(pos, why, toucher = null) {
   // Everyone learns where, and which player (if any) gets the kill.
-  if (net.on)
-    send({
+  if (net.on) {
+    const m = {
       t: "down",
       p: v3(pos),
       by: Number.isInteger(P.hitBy) && P.dmg >= 100 ? P.hitBy : null,
-    });
+    };
+    // Capture the Flag: and who takes the banner (net/ctf.js).
+    if (isCtf() && !P.ghost) {
+      m.cap = toucher ?? creditFor();
+      if (m.cap !== null) capture(m.cap, net.seat);
+    }
+    send(m);
+  }
   crashAt.copy(pos);
   boom(pos, true);
   puff(pos, 0x333333, 10, 5, 3, 3, 7);
@@ -737,7 +768,8 @@ export function crash(pos, why) {
   P.obj.visible = false;
   P.shadow.visible = false;
   // A ghost has no planes left to lose: it is back on the runway shortly.
-  if (!P.ghost) S.lives--;
+  // Capture the Flag has planes without end.
+  if (!P.ghost && !isCtf()) S.lives--;
   game.respawnT = 3.2;
   say(why, 3);
 }

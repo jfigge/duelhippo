@@ -70,9 +70,15 @@ suites run:
     winners. Losing your own connection ends the match with no result.
   - **What travels.** Other machines re-fire shots and bombs only for show.
     The message list is in `net/protocol.js`.
-  - **Tests.** `net-dogfight`, `net-raid` and `net-endless` play matches
-    against scripted players (`tests/fake-server.js`), and `server/tests`
-    covers the room rules.
+  - **Capture the Flag** (`net/ctf.js`, `banner.js`): every player alone
+    (the `9x1` layout, a ninth `TEAM` colour), planes without end. The
+    victim's machine decides captures, by banner contact or by its per-flight
+    damage tally, and names the taker as `cap` in its `down`. Banners are
+    drawn from each plane's flown path; nothing about them travels. The
+    timer is real time from the "go"; a fin from anyone ends it everywhere.
+  - **Tests.** `net-dogfight`, `net-raid`, `net-ctf` and `net-endless` play
+    matches against scripted players (`tests/fake-server.js`), `banner`
+    covers the banners, and `server/tests` covers the room rules.
 - **Plane types** (`PLANES` in `constants.js`, `missiles.js`): four planes,
   picked with 1–4 while stopped on the home runway (`pickPlane`). The Kite,
   index 0 and the default, is the prototype's plane, its numbers the
@@ -208,6 +214,7 @@ Rules that follow from this:
 - `constants`
 - `util`
 - `remote`: the other players' planes, drawn from their updates
+- `banner`: Capture the Flag's towed banners and minis, and flying into one
 - `scores`: the player's id, initials and match name; the one-player board's
   client; the team-game group boards and their merge
 - `scoreboard`: the scoreboards on screen
@@ -215,7 +222,7 @@ Rules that follow from this:
   outside secure contexts)
 - `net/`: team games — `bus` (shared state, imports nothing), `link` (the
   mesh), `lobby`, `match`, `protocol`, `teams` (layouts, colours, airfield
-  ring; pure), `config`
+  ring; pure), `ctf` (Capture the Flag's rules and tally; pure), `config`
 - `game`: flow, update and boot
 - `main`: the browser entry point
 - `cockpit`: the cockpit view's dashboards

@@ -60,7 +60,7 @@ const PREVENT = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
 // The game actions presses trigger; set by bindInput():
 // { enter, togglePause, toggleFull, dropBomb, flip, stepSpeed, toggleInvert,
 //   pickPlane, stepPlane, fireMissile, stepCam, cycleWeather,
-//   fix(touch, allowed), repairing, repairKey, repairMove }
+//   fix(touch, allowed), repairing, repairKey, repairMove, toggleGhost }
 let act = null;
 
 export function releaseKeys() {
@@ -112,6 +112,8 @@ function press(code) {
   if (code === "Period") act.stepPlane(1);
   if (code === "KeyC") act.stepCam();
   if (code === "KeyI") act.toggleInvert();
+  // Capture the Flag: banner or ghost, on the runway.
+  if (code === "KeyV") act.toggleGhost?.();
   if (code === "KeyH") $("help").classList.toggle("hidden");
   if (
     game.mode === "classic" &&

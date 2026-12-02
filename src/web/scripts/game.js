@@ -71,6 +71,7 @@ import {
   wear,
   pickPlane,
   idleAtHome,
+  flyGhost,
 } from "./flight.js";
 import { enemies, spawnEnemy, updEnemy, hostEnemy } from "./ai.js";
 import { bullets, bombs, dropBomb, updBullets, updBombs } from "./weapons.js";
@@ -95,6 +96,8 @@ import { hud, initHud, showPlane } from "./hud.js";
 import { remotes, clearRemotes, teamScores } from "./remote.js";
 import { net, myTeam, isMode } from "./net/bus.js";
 import { beginMatch, matchFrame, outOfPlanes } from "./net/match.js";
+import { ctf, resetCtf, isCtf, mayGhost, FORCED } from "./net/ctf.js";
+import { clearBanners, bannerOf } from "./banner.js";
 import { TEAM, MODES } from "./net/teams.js";
 import { PLANES } from "./constants.js";
 import {
@@ -139,7 +142,12 @@ function update(dt) {
   else if ((game.respawnT -= dt) <= 0) {
     if (S.lives > 0) {
       resetPlayer();
-      say("New plane on the runway", 2);
+      say(
+        mayGhost()
+          ? "New plane on the runway. V: fly a banner or a ghost"
+          : "New plane on the runway",
+        2,
+      );
     } else if (net.on) outOfPlanes();
     else return gameOver();
   }
@@ -197,6 +205,25 @@ function stepPlane(d, quiet = false) {
   choosePlane((P.kind + d + PLANES.length) % PLANES.length);
 }
 
+// Capture the Flag, after the first flights: fly with a banner, or as a
+// ghost that can't capture or be captured (V, or the runway's buttons).
+function chooseFlight(ghost) {
+  if (!isCtf() || game.state !== "play") return;
+  if (!mayGhost()) {
+    say(`Your first ${FORCED} flights tow a banner`, 1.6);
+    return;
+  }
+  if (flyGhost(ghost))
+    say(
+      ghost
+        ? "Ghost flight: no banner, no captures. Dive into the ground to come back"
+        : "Banner flight",
+      2,
+    );
+  else if (P.ghost !== ghost)
+    say("Stop on your own runway, throttle idle, to choose", 1.6);
+}
+
 // The last one-player start, as given ("course" for the obstacle course):
 // what Enter starts again.
 let lastStart = "classic";
@@ -226,8 +253,9 @@ export function startGame(m) {
     score: 0,
     kills: 0,
     wave: 0,
-    // Base Raid: planes without end while the flag stands.
-    lives: isMode("raid") ? 99 : 3,
+    // Base Raid: planes without end while the flag stands; Capture the
+    // Flag: planes without end.
+    lives: isMode("raid") || isCtf() ? 99 : 3,
     rebuildT: 0,
     spawnT: 3,
     flown: PLANES.map(() => 0),
@@ -521,6 +549,7 @@ const INTRO = {
   dogfight: "Take off and shoot the other teams down. Last team flying wins",
   raid: "Bomb the other teams' flags, and guard your own",
   endless: "Shoot down the magenta flyers. The team with the most points wins",
+  ctf: "Fly into the others' banners to capture them. Most captures wins",
 };
 
 function startMatch({ speed }) {
@@ -528,6 +557,8 @@ function startMatch({ speed }) {
   if (ownSpeed === null) ownSpeed = opt.speed;
   setSpeed(speed, false);
   clearRemotes();
+  clearBanners();
+  resetCtf();
   matchResult = false;
   // The last match's airfields go with the map they were laid on, before
   // the new map is in (buildFields clears with the map in use).
@@ -545,7 +576,7 @@ function startMatch({ speed }) {
 // result…"): only then does it offer Play again.
 let matchResult = false;
 
-function matchOver({ result, winner, team }) {
+function matchOver({ result, winner, team, ranks }) {
   game.state = "over";
   P.obj.visible = false;
   overScreen(true);
@@ -560,6 +591,7 @@ function matchOver({ result, winner, team }) {
     $("oBest").textContent = "…";
     $("oAgain").classList.add("hidden");
     $("oNote").textContent = "";
+    $("oPlaces").classList.add("hidden");
     $("over").classList.remove("hidden");
     $("hud").classList.add("off");
     $("touchui").classList.add("hidden");
@@ -575,15 +607,51 @@ function matchOver({ result, winner, team }) {
         ? solo
           ? "You win!"
           : "Your team wins!"
-        : TEAM[winner % TEAM.length].name + " wins";
+        : (ranks
+            ? ranks.find((p) => p.team === winner)?.n
+            : TEAM[winner % TEAM.length].name) + " wins";
   $("oScore").textContent = S.score;
   $("oKills").textContent = S.kills;
-  $("oThird").textContent = "Team";
-  $("oBest").textContent = team ?? teamScores()[myTeam()] ?? S.score;
+  $("oThird").textContent = ranks ? "Place" : "Team";
+  // A place shared on a tie, as the list shows it.
+  $("oBest").textContent = ranks
+    ? 1 + ranks.filter((p) => p.sc > S.score).length
+    : (team ?? teamScores()[myTeam()] ?? S.score);
+  places(ranks);
   playAgain(matchEnded());
   $("over").classList.remove("hidden");
   $("hud").classList.add("off");
   $("touchui").classList.add("hidden");
+}
+
+// Capture the Flag's result: every player by captures, most first.
+function places(ranks) {
+  const list = $("oPlaces");
+  list.classList.toggle("hidden", !ranks);
+  if (!ranks) return;
+  let place = 0;
+  list.replaceChildren(
+    ...ranks.map((p, i) => {
+      if (i === 0 || p.sc !== ranks[i - 1].sc) place = i + 1;
+      const li = document.createElement("li");
+      if (p.seat === net.seat) li.className = "mine";
+      const cell = (tag, cls, text) => {
+        const c = document.createElement(tag);
+        c.className = cls;
+        c.textContent = text;
+        return c;
+      };
+      const name = cell("span", "nm", p.n || "Pilot");
+      name.style.color = TEAM[p.team % TEAM.length].css;
+      li.append(
+        cell("span", "rk", place),
+        name,
+        cell("i", "", TEAM[p.team % TEAM.length].name),
+        cell("b", "", p.sc === 1 ? "1 capture" : `${p.sc} captures`),
+      );
+      return li;
+    }),
+  );
 }
 
 // The over card's Play again: the organiser's, while the room can still make
@@ -618,6 +686,7 @@ function overScreen(match) {
   if (match) $("oUnlock").classList.add("hidden");
   $("overModes").classList.toggle("hidden", match);
   $("oGroup").classList.add("hidden");
+  $("oPlaces").classList.add("hidden");
   if (match) $("oSolo").classList.add("hidden");
   if (!match) {
     $("oTitle").textContent = "Out of planes";
@@ -632,6 +701,7 @@ function toTitle() {
   net.mode = null;
   net.map = "field";
   net.weather = "sunny";
+  net.minutes = 5;
   net.seat = null;
   net.teams = 0;
   net.roster.clear();
@@ -639,6 +709,8 @@ function toTitle() {
   if (ownSpeed !== null) setSpeed(ownSpeed, false);
   ownSpeed = null;
   clearRemotes();
+  clearBanners();
+  resetCtf();
   clearFields();
   endCourse();
   resetRepair();
@@ -958,6 +1030,14 @@ function initUI() {
     stepPlane(1);
     focusView();
   });
+  $("fpBanner").addEventListener("click", () => {
+    chooseFlight(false);
+    focusView();
+  });
+  $("fpGhost").addEventListener("click", () => {
+    chooseFlight(true);
+    focusView();
+  });
   $("oLeave").addEventListener("click", leave);
   initLobby({
     startMatch,
@@ -1070,6 +1150,7 @@ export function boot({ createRenderer }) {
     repairing,
     repairKey,
     repairMove,
+    toggleGhost: () => chooseFlight(!P.ghost),
   });
   initUI();
   initHud();
@@ -1123,6 +1204,8 @@ export function boot({ createRenderer }) {
     remotes,
     fields,
     camera,
+    ctf,
+    bannerOf,
   };
   return true;
 }

@@ -23,8 +23,8 @@
 
 import { CX } from "../constants.js";
 
-// Teams × players per team. Nine players (three teams of three) is the most
-// the match server seats.
+// Teams × players per team. Nine players (three teams of three, or nine on
+// their own) is the most the match server seats.
 export const LAYOUTS = [
   [4, 2],
   [4, 1],
@@ -35,6 +35,7 @@ export const LAYOUTS = [
   [2, 3],
   [2, 2],
   [2, 1],
+  [9, 1],
   [8, 1],
   [7, 1],
   [6, 1],
@@ -47,7 +48,12 @@ export const MODES = {
   dogfight: "Dogfight",
   raid: "Base Raid",
   endless: "Endless enemies",
+  ctf: "Capture the Flag",
 };
+
+// Capture the Flag is every player for themselves: each is a team of one,
+// in this layout, whoever turns up (net/lobby.js).
+export const SOLO = "9x1";
 
 // The rules of each mode in a sentence or two, shown in the lobby under the
 // mode picker. net/match.js has the full version.
@@ -56,6 +62,7 @@ export const RULES = {
   raid: "Planes without end while your flag stands. Bomb the other flags; the last flag standing wins.",
   endless:
     "Shoot down the magenta flyers; the team with the most wins. Out of planes, you fly on as a ghost and bomb the town.",
+  ctf: "Every player for themselves, towing a banner. Fly into theirs to capture it; shoot one down and the most damage takes it. Most captures when time runs out wins.",
 };
 
 // Each team's plane colours, as makePlane takes them (body, wing, trim,
@@ -101,6 +108,11 @@ export const TEAM = [
     name: "Violet",
     plane: [0xefe6f2, 0xa06ae0, 0xc89aff, 0x5a2a8a],
     css: "#c89aff",
+  },
+  {
+    name: "Brown",
+    plane: [0xf0ebe2, 0x9a6a3a, 0xd09a62, 0x5a3a1a],
+    css: "#e0b080",
   },
 ];
 

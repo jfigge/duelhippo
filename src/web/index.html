@@ -59,6 +59,9 @@
           ><span id="hMslRow" class="hidden">MSL <b id="hMsl">0</b></span>
         </div>
         <div class="teams hidden" id="hTeams"></div>
+        <div class="row hidden" id="hClockRow">
+          <span>TIME LEFT</span><b id="hClock">5:00</b>
+        </div>
         <div class="row hidden" id="hCourseRow">
           <span>RING</span><b id="hRing">0</b><span>LEFT</span
           ><b id="hTime">0:00.0</b>
@@ -82,6 +85,12 @@
           ><i class="tk">swipe</i></span
         ><button id="pNext" aria-label="Next plane">›</button>
       </div>
+      <div id="flightPick" class="hidden">
+        <button id="fpBanner">Banner</button
+        ><span
+          >Fly <i class="kk"><kbd>V</kbd></i></span
+        ><button id="fpGhost">Ghost</button>
+      </div>
       <div id="planeTag"><b></b><span></span><small></small></div>
       <div id="ret"></div>
       <div id="lock"><span></span></div>
@@ -94,6 +103,8 @@
         <kbd>T</kbd> weather<br />
         <kbd>&lt;</kbd><kbd>&gt;</kbd> or <kbd>1</kbd>–<kbd>4</kbd> change
         plane, stopped on your runway<br />
+        Capture the Flag: <kbd>V</kbd> banner or ghost, stopped on your
+        runway<br />
         Classic: <kbd>←</kbd><kbd>→</kbd> flip · Free: <kbd>←</kbd
         ><kbd>→</kbd> roll, <kbd>A</kbd><kbd>D</kbd> rudder<br />
         Free: <kbd>Shift</kbd> hold or <kbd>Caps Lock</kbd> on: aim down the
@@ -335,6 +346,7 @@
         </div>
         <p id="oUnlock" class="unlock hidden"></p>
         <ol id="oCourse" class="board hidden"></ol>
+        <ol id="oPlaces" class="board hidden"></ol>
         <div id="oSolo" class="hidden">
           <div class="foot">
             <span id="oRank"></span>
@@ -478,7 +490,8 @@
           <div class="pick">
             <button data-gmode="dogfight">Dogfight</button
             ><button data-gmode="raid">Base Raid</button
-            ><button data-gmode="endless">Endless</button>
+            ><button data-gmode="endless">Endless</button
+            ><button data-gmode="ctf">Capture the Flag</button>
           </div>
           <div
             class="pick maps"
@@ -488,6 +501,11 @@
           ></div>
           <div class="pick">
             <select id="onLayout" aria-label="Teams"></select
+            ><select
+              id="onTimer"
+              class="hidden"
+              aria-label="Match time"
+            ></select
             ><button id="onFF"><i>Friendly fire</i> off</button
             ><button id="onWeather"><i>Weather</i> sunny</button
             ><button id="onLevel"><i>Difficulty</i> 2 Easy</button>
