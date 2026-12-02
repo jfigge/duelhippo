@@ -59,6 +59,9 @@
           ><span id="hMslRow" class="hidden">MSL <b id="hMsl">0</b></span>
         </div>
         <div class="teams hidden" id="hTeams"></div>
+        <div class="row hidden" id="hClockRow">
+          <span>TIME LEFT</span><b id="hClock">5:00</b>
+        </div>
         <div class="row hidden" id="hCourseRow">
           <span>RING</span><b id="hRing">0</b><span>LEFT</span
           ><b id="hTime">0:00.0</b>
@@ -82,6 +85,12 @@
           ><i class="tk">swipe</i></span
         ><button id="pNext" aria-label="Next plane">›</button>
       </div>
+      <div id="flightPick" class="hidden">
+        <button id="fpBanner">Banner</button
+        ><span
+          >Fly <i class="kk"><kbd>V</kbd></i></span
+        ><button id="fpGhost">Ghost</button>
+      </div>
       <div id="planeTag"><b></b><span></span><small></small></div>
       <div id="ret"></div>
       <div id="lock"><span></span></div>
@@ -94,16 +103,24 @@
         <kbd>T</kbd> weather<br />
         <kbd>&lt;</kbd><kbd>&gt;</kbd> or <kbd>1</kbd>–<kbd>4</kbd> change
         plane, stopped on your runway<br />
+        Capture the Flag: <kbd>V</kbd> banner or ghost, stopped on your
+        runway<br />
         Classic: <kbd>←</kbd><kbd>→</kbd> flip · Free: <kbd>←</kbd
         ><kbd>→</kbd> roll, <kbd>A</kbd><kbd>D</kbd> rudder<br />
         Free: <kbd>Shift</kbd> hold or <kbd>Caps Lock</kbd> on: aim down the
         sights<br />
+        Flight assist (Settings): <kbd>←</kbd><kbd>→</kbd> bank further the
+        longer held, and level the wings when let go<br />
         Free: hold the sights on a plane 3 s to lock, <kbd>R</kbd> missile<br />
         <kbd>I</kbd> invert · <kbd>M</kbd> sound · <kbd>G</kbd> fullscreen ·
         <kbd>P</kbd> pause<br />
-        <kbd>-</kbd><kbd>=</kbd> game speed (one player only)
+        <kbd>-</kbd><kbd>=</kbd> game speed (one player only) ·
+        <kbd>Q</kbd> quick chat (a match), then <kbd>1</kbd>–<kbd>8</kbd>
       </div>
       <div class="hint">H controls · P pause</div>
+      <button id="bChatK" class="hidden">Chat <kbd>Q</kbd></button>
+      <div id="qcRow" class="hidden" role="group" aria-label="Quick chat"></div>
+      <div id="qcBubbles"></div>
     </div>
 
     <div id="touchui" class="hidden">
@@ -121,6 +138,9 @@
       <button id="bWx" class="mini" aria-label="Weather: Sunny">SUN</button>
       <button id="bCam" class="mini">CAM</button>
       <button id="bPause" class="mini" aria-label="Pause">II</button>
+      <button id="bChat" class="mini hidden" aria-label="Quick chat">
+        CHAT
+      </button>
     </div>
 
     <section id="title" class="ov">
@@ -206,6 +226,10 @@
         <div class="setRows">
           <span>Pitch</span
           ><button id="bInvert" class="ghost"><i>Pitch</i> normal</button>
+          <span
+            >Flight assist
+            <i>(arrow keys bank more as held, level when let go)</i></span
+          ><button id="bAssist" class="ghost"><i>Flight assist</i> off</button>
           <span class="touchOnly"
             >Steer by <i>(the stick, or tilt the phone)</i></span
           ><button id="bTilt" class="ghost touchOnly">
@@ -335,6 +359,7 @@
         </div>
         <p id="oUnlock" class="unlock hidden"></p>
         <ol id="oCourse" class="board hidden"></ol>
+        <ol id="oPlaces" class="board hidden"></ol>
         <div id="oSolo" class="hidden">
           <div class="foot">
             <span id="oRank"></span>
@@ -419,6 +444,12 @@
           <span>Flip up and down on the stick and arrow keys.</span>
           <button id="bInvertPause" class="ghost"><i>Pitch</i> normal</button>
         </div>
+        <div class="foot">
+          <span>Arrow keys bank more as held, and level when let go.</span>
+          <button id="bAssistPause" class="ghost">
+            <i>Flight assist</i> off
+          </button>
+        </div>
         <div class="foot touchOnly">
           <span>Steer with the stick, or by tilting the phone.</span>
           <button id="bTiltPause" class="ghost"><i>Steering</i> stick</button>
@@ -477,8 +508,9 @@
           <div id="onCodeShow" class="code"></div>
           <div class="pick">
             <button data-gmode="dogfight">Dogfight</button
-            ><button data-gmode="flag">Flag</button
-            ><button data-gmode="endless">Endless</button>
+            ><button data-gmode="raid">Base Raid</button
+            ><button data-gmode="endless">Endless</button
+            ><button data-gmode="ctf">Capture the Flag</button>
           </div>
           <div
             class="pick maps"
@@ -488,6 +520,11 @@
           ></div>
           <div class="pick">
             <select id="onLayout" aria-label="Teams"></select
+            ><select
+              id="onTimer"
+              class="hidden"
+              aria-label="Match time"
+            ></select
             ><button id="onFF"><i>Friendly fire</i> off</button
             ><button id="onWeather"><i>Weather</i> sunny</button
             ><button id="onLevel"><i>Difficulty</i> 2 Easy</button>

@@ -41,6 +41,8 @@ name: Release
 #     NET_URL = wss://…           the two-player match server (make
 #                                 server-deploy prints it); without it the
 #                                 builds offer no two-player
+#     QUICK_CHAT = 0              leaves quick chat out of the builds;
+#                                 unset (or anything else), it is in
 #
 # Windows and Linux installers are unsigned.
 on:
@@ -108,6 +110,7 @@ jobs:
       - name: Build the web bundle
         env:
           VITE_NET_URL: ${{ vars.NET_URL }}
+          VITE_QUICK_CHAT: ${{ vars.QUICK_CHAT }}
         run: node_modules/.bin/vite build
 
       # The secrets arrive under other names and are exported only when set:
@@ -226,6 +229,7 @@ jobs:
         working-directory: src
         env:
           VITE_NET_URL: ${{ vars.NET_URL }}
+          VITE_QUICK_CHAT: ${{ vars.QUICK_CHAT }}
         run: npm ci --no-audit --no-fund && node_modules/.bin/vite build
 
       - if: steps.gate.outputs.go == 'true'

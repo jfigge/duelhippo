@@ -32,6 +32,17 @@ export function serverUrl(loc = window.location) {
   return null; // this build has no server: two-player is switched off
 }
 
+// Quick chat (chat.js) is in every build unless QUICK_CHAT (the Makefile's,
+// or the GitHub repo's Actions variable in CI) turns it off: "0", "false" or
+// "off". Unset, or empty, it is on.
+export const chatOn = (v) =>
+  !["0", "false", "off"].includes(
+    String(v ?? "")
+      .trim()
+      .toLowerCase(),
+  );
+export const quickChat = chatOn(env.VITE_QUICK_CHAT);
+
 // What to tell a developer whose local server is not running.
 export const serverHint = () =>
   !env.VITE_NET_URL && env.DEV

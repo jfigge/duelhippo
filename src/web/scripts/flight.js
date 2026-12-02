@@ -61,6 +61,7 @@ import {
   LANE,
   LEVEL,
   ADS,
+  ASSIST,
   PLANES,
   PLANE_KEY,
   SPIN,
@@ -87,6 +88,7 @@ import {
 } from "./world.js";
 import { fire } from "./weapons.js";
 import { net, send, myTeam } from "./net/bus.js";
+import { isCtf, newFlight, creditFor, capture, mayGhost } from "./net/ctf.js";
 import { v3 } from "./net/protocol.js";
 import { TEAM } from "./net/teams.js";
 
@@ -175,6 +177,12 @@ function setKind(k) {
 export const crashAt = new V();
 
 export function resetPlayer() {
+  // Capture the Flag: every flight starts with a banner; a ghost picks
+  // again on the runway (flyGhost).
+  if (isCtf()) {
+    P.ghost = false;
+    newFlight();
+  }
   setKind(opt.plane);
   P.base = HOME;
   P.hitBy = null;
@@ -207,6 +215,7 @@ export function resetPlayer() {
   P.msl = P.pt.missiles;
   P.mslT = 0;
   P.spin = P.spinT = P.snapT = 0;
+  helper.stick = 0;
   P.dmg = 0;
   P.alive = true;
   P.grounded = true;
@@ -244,6 +253,24 @@ function steady(inp, on, dt) {
   for (const a in aimStick)
     aimStick[a] = on ? aimStick[a] + (inp[a] - aimStick[a]) * k : inp[a];
   return on ? { ...inp, ...aimStick } : inp;
+}
+
+// Flight assist (opt.assist): the arrow keys work a virtual stick that asks
+// for a bank angle, built up the longer a key is held and eased back to
+// wings level when it is let go, both at ASSIST.rate. Down the sights, on
+// the touch stick, spinning or shot down, the controls are as ever, and the
+// virtual stick follows the bank so that it takes over smoothly.
+const helper = { stick: 0 };
+function assist(st, b, aim, dt) {
+  const bank = Math.atan2(b.r.y, b.u.y);
+  if (aim || touch.flying || P.spin || P.dmg >= 100) {
+    helper.stick = clamp(bank / ASSIST.bank, -1, 1);
+    return st;
+  }
+  const step = ASSIST.rate * dt;
+  helper.stick += clamp(Math.sign(st.roll) - helper.stick, -step, step);
+  const err = helper.stick * ASSIST.bank - bank;
+  return { ...st, roll: clamp(err * ASSIST.gain, -1, 1) };
 }
 
 // How far the ground under a rolling plane may rise or fall in a frame and
@@ -310,7 +337,9 @@ export function updPlayer(dt) {
     const aim = aiming(),
       fine = aim ? ADS.rate : 1,
       fineBank = aim ? ADS.bank : 1,
-      st = steady(inp, aim, dt);
+      st = opt.assist
+        ? assist(steady(inp, aim, dt), b, aim, dt)
+        : steady(inp, aim, dt);
     if (P.spin) spinFree(inp, b, ctrl, dt);
     else {
       rotLocal(P.q, AX, st.pitch * pt.pitch * ctrl * dt * fine);
@@ -514,7 +543,12 @@ export function updPlayer(dt) {
   if (inp.fire && P.gunCd <= 0 && !dead) {
     if (P.ghost) {
       P.gunCd = 1.5;
-      say("Ghosts can't shoot. Bomb the town for your team!", 1.4);
+      say(
+        isCtf()
+          ? "Ghosts can't shoot. Dive into the ground to fly a banner again"
+          : "Ghosts can't shoot. Bomb the town for your team!",
+        1.4,
+      );
     } else if (P.ammo >= 1) {
       P.gunCd = pt.cadence;
       P.ammo--;
@@ -660,6 +694,17 @@ export function idleAtHome() {
   );
 }
 
+// Capture the Flag, after the first flights: fly this one as a ghost (or
+// with a banner after all), chosen stopped on the runway. True if it changed.
+export function flyGhost(on) {
+  if (game.state !== "play" || game.paused || !mayGhost() || !idleAtHome())
+    return false;
+  if (P.ghost === on) return false;
+  P.ghost = on;
+  ghostly(P.obj, on);
+  return true;
+}
+
 // Swap to plane type `k`. What is aboard keeps its share of the new plane's
 // load, so a swap refills nothing; service tops it up. True if it happened.
 export function pickPlane(k) {
@@ -722,14 +767,22 @@ function service(dt) {
     sfx.tick();
 }
 
-export function crash(pos, why) {
+// `toucher`: Capture the Flag, the seat that flew into this plane's banner.
+export function crash(pos, why, toucher = null) {
   // Everyone learns where, and which player (if any) gets the kill.
-  if (net.on)
-    send({
+  if (net.on) {
+    const m = {
       t: "down",
       p: v3(pos),
       by: Number.isInteger(P.hitBy) && P.dmg >= 100 ? P.hitBy : null,
-    });
+    };
+    // Capture the Flag: and who takes the banner (net/ctf.js).
+    if (isCtf() && !P.ghost) {
+      m.cap = toucher ?? creditFor();
+      if (m.cap !== null) capture(m.cap, net.seat);
+    }
+    send(m);
+  }
   crashAt.copy(pos);
   boom(pos, true);
   puff(pos, 0x333333, 10, 5, 3, 3, 7);
@@ -737,7 +790,8 @@ export function crash(pos, why) {
   P.obj.visible = false;
   P.shadow.visible = false;
   // A ghost has no planes left to lose: it is back on the runway shortly.
-  if (!P.ghost) S.lives--;
+  // Capture the Flag has planes without end.
+  if (!P.ghost && !isCtf()) S.lives--;
   game.respawnT = 3.2;
   say(why, 3);
 }

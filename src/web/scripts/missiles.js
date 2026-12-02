@@ -46,6 +46,7 @@ import { repairing } from "./repair.js";
 import { enemies, killEnemy, ownsEnemy } from "./ai.js";
 import { remotes } from "./remote.js";
 import { net, send, canHurt } from "./net/bus.js";
+import { noteHit } from "./net/ctf.js";
 import { v3, unit3 } from "./net/protocol.js";
 
 // The lock being built: on what, for how long, how long off it; whether the
@@ -292,7 +293,9 @@ function hit(m) {
     !repairing() // under repair: let be (repair.js)
   ) {
     P.hitBy = m.seat;
+    const was = P.dmg;
     P.dmg = Math.min(100, P.dmg + MSL.dmg);
+    noteHit(m.seat, P.dmg - was);
     sfx.hit();
     say(P.dmg >= 100 ? "Missile hit! Going down…" : "Missile hit!", 2);
   }

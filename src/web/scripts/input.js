@@ -60,7 +60,8 @@ const PREVENT = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
 // The game actions presses trigger; set by bindInput():
 // { enter, togglePause, toggleFull, dropBomb, flip, stepSpeed, toggleInvert,
 //   pickPlane, stepPlane, fireMissile, stepCam, cycleWeather,
-//   fix(touch, allowed), repairing, repairKey, repairMove }
+//   fix(touch, allowed), repairing, repairKey, repairMove, toggleGhost,
+//   chatOpen, toggleChat, sendChat }
 let act = null;
 
 export function releaseKeys() {
@@ -92,11 +93,18 @@ function press(code) {
     if (code === "Enter" || code === "NumpadEnter") act.enter();
     return;
   }
+  // Quick chat's row, while it is open: Esc (or Q) closes it, 1–8 send.
+  if (act.chatOpen?.()) {
+    if (code === "Escape" || code === "KeyQ") return act.toggleChat(false);
+    if (/^(Digit|Numpad)[1-8]$/.test(code))
+      return act.sendChat(+code.at(-1) - 1);
+  }
   if (code === "KeyP" || code === "Escape") {
     act.togglePause();
     return;
   }
   if (game.paused) return;
+  if (code === "KeyQ") act.toggleChat?.();
   // A repair under way takes the number keys (repair.js).
   if (act.repairing() && /^(Digit|Numpad)[0-9]$/.test(code)) {
     act.repairKey(+code.at(-1));
@@ -112,6 +120,8 @@ function press(code) {
   if (code === "Period") act.stepPlane(1);
   if (code === "KeyC") act.stepCam();
   if (code === "KeyI") act.toggleInvert();
+  // Capture the Flag: banner or ghost, on the runway.
+  if (code === "KeyV") act.toggleGhost?.();
   if (code === "KeyH") $("help").classList.toggle("hidden");
   if (
     game.mode === "classic" &&

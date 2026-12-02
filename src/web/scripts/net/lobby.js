@@ -52,10 +52,12 @@ import {
   MODES,
   RULES,
   TEAM,
+  SOLO,
   autoTeam,
   fitRoster,
   startable,
 } from "./teams.js";
+import { MINUTES, cleanMinutes } from "./ctf.js";
 import {
   player,
   setName,
@@ -118,6 +120,7 @@ function blank() {
     difficulty: DEFAULT_LEVEL,
     ff: false,
     speed: 1,
+    minutes: MINUTES.start,
     roster: [],
   };
 }
@@ -173,6 +176,17 @@ export function initLobby(actions) {
     sel.append(o);
   }
   sel.addEventListener("change", () => organise({ layout: sel.value }));
+  // Capture the Flag's timer, in whole minutes.
+  const timer = $("onTimer");
+  for (let m = MINUTES.min; m <= MINUTES.max; m++) {
+    const o = document.createElement("option");
+    o.value = m;
+    o.textContent = `${m} min`;
+    timer.append(o);
+  }
+  timer.addEventListener("change", () =>
+    organise({ minutes: cleanMinutes(+timer.value) }),
+  );
   for (const b of document.querySelectorAll("[data-gmode]"))
     b.addEventListener("click", () => organise({ mode: b.dataset.gmode }));
   mapButtons($("onMaps"), "lmap");
@@ -489,6 +503,7 @@ function cleanSetup(m) {
     difficulty: DIFFICULTY[m.difficulty] ? m.difficulty : DEFAULT_LEVEL,
     ff: m.ff === true,
     speed: [0.25, 0.5, 0.75, 1].includes(m.speed) ? m.speed : 1,
+    minutes: cleanMinutes(m.minutes),
     roster,
   };
 }
@@ -497,7 +512,9 @@ function cleanSetup(m) {
 function organise(change) {
   if (!amOrganiser() || counting) return;
   Object.assign(setup, change);
-  if (change.layout)
+  // Capture the Flag is every player for themselves.
+  if (setup.mode === "ctf") setup.layout = SOLO;
+  if (change.layout || change.mode)
     setup.roster = fitRoster(setup.roster, layout(setup.layout));
   publish();
   refresh();
@@ -528,6 +545,7 @@ function publish() {
     difficulty: setup.difficulty,
     ff: setup.ff,
     speed: setup.speed,
+    minutes: setup.minutes,
     roster: setup.roster.map((p) => [p.seat, p.team]),
   });
 }
@@ -568,8 +586,12 @@ function refresh() {
   }
   const lay = layout(setup.layout);
   const boss = amOrganiser();
+  const ctf = setup.mode === "ctf";
   $("onLayout").value = setup.layout;
-  $("onLayout").disabled = !boss;
+  $("onLayout").disabled = !boss || ctf;
+  $("onTimer").value = setup.minutes;
+  $("onTimer").disabled = !boss;
+  $("onTimer").classList.toggle("hidden", !ctf);
   for (const b of document.querySelectorAll("[data-gmode]")) {
     b.classList.toggle("on", b.dataset.gmode === setup.mode);
     b.disabled = !boss;
@@ -590,7 +612,8 @@ function refresh() {
   setLabel($("onWeather"), "Weather", weatherOf());
   $("onWeather").disabled = !boss || fixed;
   $("onFF").classList.toggle("on", setup.ff);
-  $("onFF").disabled = !boss;
+  // Nobody has a teammate in Capture the Flag.
+  $("onFF").disabled = !boss || ctf;
   setLabel($("onLevel"), "Difficulty", LEVEL_NAMES[setup.difficulty]);
   $("onLevel").disabled = !boss;
   $("onDesc").textContent =
@@ -679,7 +702,11 @@ const describe = () =>
   (weatherOf() === "sunny" ? "" : ", " + weatherOf()) +
   " · Full 3D" +
   ` · Level ${setup.difficulty}` +
-  (setup.ff ? " · Friendly fire" : "") +
+  (setup.mode === "ctf"
+    ? ` · ${setup.minutes} min`
+    : setup.ff
+      ? " · Friendly fire"
+      : "") +
   (setup.speed < 1 ? ` · ${Math.round(setup.speed * 100)}% speed` : "");
 
 // The group is everyone on the roster; its board follows the roster.
@@ -770,6 +797,7 @@ function begin() {
   net.map = setup.map;
   net.weather = setup.weather;
   net.ff = setup.ff;
+  net.minutes = setup.minutes;
   net.difficulty = setup.difficulty;
   net.teams = lay.teams;
   net.roster.clear();

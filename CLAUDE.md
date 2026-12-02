@@ -70,9 +70,21 @@ suites run:
     winners. Losing your own connection ends the match with no result.
   - **What travels.** Other machines re-fire shots and bombs only for show.
     The message list is in `net/protocol.js`.
-  - **Tests.** `net-dogfight`, `net-flag` and `net-endless` play matches
-    against scripted players (`tests/fake-server.js`), and `server/tests`
-    covers the room rules.
+  - **Capture the Flag** (`net/ctf.js`, `banner.js`): every player alone
+    (the `9x1` layout, a ninth `TEAM` colour), planes without end. The
+    victim's machine decides captures, by banner contact or by its per-flight
+    damage tally, and names the taker as `cap` in its `down`. Banners are
+    drawn from each plane's flown path; nothing about them travels. The
+    timer is real time from the "go"; a fin from anyone ends it everywhere.
+  - **Quick chat** (`chat.js`, `QUICK_CHAT` in `constants.js`): in a match
+    only, Q or the chat button opens a row of eight preset lines; only a
+    line's number travels (`qc`), never text, so there is no user content
+    to moderate. A build-time switch, `QUICK_CHAT` (Makefile, and the repo's
+    Actions variable in `ci.yml`/`release.yml`, read by `net/config.js`
+    `quickChat`), leaves it out when 0; unset, it is in. Not a user setting.
+  - **Tests.** `net-dogfight`, `net-raid`, `net-ctf` and `net-endless` play
+    matches against scripted players (`tests/fake-server.js`), `banner`
+    covers the banners, and `server/tests` covers the room rules.
 - **Plane types** (`PLANES` in `constants.js`, `missiles.js`): four planes,
   picked with 1–4 while stopped on the home runway (`pickPlane`). The Kite,
   index 0 and the default, is the prototype's plane, its numbers the
@@ -167,6 +179,13 @@ suites run:
 - **Aim down the sights** (`ADS` in `constants.js`; `aiming()` in
   `flight.js`): Shift or Caps Lock in Free flight. Off, its factors are 1
   and the view is untouched. Tested in `sights.test.js`.
+- **Flight assist** (`opt.assist`, `ASSIST` in `constants.js`; `assist()` in
+  `flight.js`): a player setting, never the room's. In Free flight the
+  arrow keys move a virtual stick that asks for a bank angle, built up while
+  held and eased back to wings level when let go, at one rate. Never while
+  aiming, on the touch stick, spinning or shot down. Off by default, and
+  off the code path is skipped, so keyboard play stays the prototype's.
+  Tested in `assist.test.js`.
 - **Enemy rounds.** These are drawn pointing the way they fly. In the
   prototype, `fire()` aliased `tv` and aimed the mesh wrongly; only the
   drawing changed.
@@ -208,6 +227,8 @@ Rules that follow from this:
 - `constants`
 - `util`
 - `remote`: the other players' planes, drawn from their updates
+- `banner`: Capture the Flag's towed banners and minis, and flying into one
+- `chat`: quick chat's row of lines, and the others' over their planes
 - `scores`: the player's id, initials and match name; the one-player board's
   client; the team-game group boards and their merge
 - `scoreboard`: the scoreboards on screen
@@ -215,7 +236,7 @@ Rules that follow from this:
   outside secure contexts)
 - `net/`: team games — `bus` (shared state, imports nothing), `link` (the
   mesh), `lobby`, `match`, `protocol`, `teams` (layouts, colours, airfield
-  ring; pure), `config`
+  ring; pure), `ctf` (Capture the Flag's rules and tally; pure), `config`
 - `game`: flow, update and boot
 - `main`: the browser entry point
 - `cockpit`: the cockpit view's dashboards

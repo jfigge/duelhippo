@@ -524,7 +524,7 @@ function makeTarget(kind, x, side, z = 0, y = groundY(x, z)) {
   // the cylinder r, h (and floor) below, as the prototype's were.
   let r, h, hp, pts, name, hit;
   if (kind === "flag") {
-    // A team's flag (Bomb the flag): three bombs, or a long burst of fire.
+    // A team's flag (Base Raid): three bombs, or a long burst of fire.
     const c = TEAM[side % TEAM.length];
     put(g, box(6, 1.2, 6, 0x6b6150), 0, 0.6, 0);
     put(g, box(0.5, 18, 0.5, 0xeeeeee), 0, 9, 0);
@@ -607,7 +607,7 @@ function makeTarget(kind, x, side, z = 0, y = groundY(x, z)) {
   };
 }
 // `defs` is the map's town (TDEF on the Countryside) in a one-player game
-// (and Endless enemies). Bomb the flag passes one [kind, x, team, z] per
+// (and Endless enemies). Base Raid passes one [kind, x, team, z] per
 // team (flagDefs).
 export function buildTargets(defs = land.town) {
   for (const t of targets) {
@@ -674,7 +674,7 @@ export function applyTarget(i, d) {
   wreck(t);
   teamWreck(t, false);
 }
-// A building down in a team game. A flag takes its team out of Bomb the flag
+// A building down in a team game. A flag takes its team out of Base Raid
 // (net/match.js hears of it through net.onFlag); the town, in Endless
 // enemies, scores for whoever flattened it and rebuilds when it is all gone.
 function teamWreck(t, byMe) {

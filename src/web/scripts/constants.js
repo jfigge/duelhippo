@@ -289,6 +289,23 @@ export const INVERT_KEY = "duelhippo.invert";
 // Steering by tilting the phone rather than the touch stick: "1" for tilt.
 export const TILT_KEY = "duelhippo.tilt";
 
+// Quick chat's lines (chat.js), in the order the row shows them. Only a
+// line's number travels, so the others' builds show their own copy:
+// changing a line here changes it for everyone on this build.
+export const QUICK_CHAT = [
+  "Bandit on your six!",
+  "Cover me!",
+  "Nice shot!",
+  "Missed me!",
+  "Going in for the flag!",
+  "Oops!",
+  "Well flown",
+  "Good game",
+];
+
+// Flight assist for the arrow keys: "1" for on.
+export const ASSIST_KEY = "duelhippo.assist";
+
 // The desktop app's automatic update check (updates.js): "1" for on. Off
 // unless the player turns it on, as in the other hippos; Help ▸ Check for
 // Updates… works either way.
@@ -310,6 +327,15 @@ export const LEVEL = { roll: 1, rollMax: 0.6, pitch: 0.8, pitchMax: 0.35 };
 // the stick eases in at `ramp` per second, so a tap nudges the nose instead
 // of jerking it.
 export const ADS = { fov: 26, ease: 12, rate: 0.165, bank: 0.33, ramp: 3 };
+
+// Flight assist (Free flight, the arrow keys): not part of the prototype, and
+// off unless the player turns it on. The roll keys move a virtual stick
+// at `rate` per second, out while held and back to the middle when let go;
+// the stick asks for a bank of up to `bank` radians (about 70°), so a tap
+// is a gentle turn and a long hold a tight one, and the wings are rolled to
+// it in proportion to the error (`gain` per radian, at most the plane's own
+// roll rate).
+export const ASSIST = { rate: 0.6, bank: 1.2, gain: 2.5 };
 
 // ── Plane types ─────────────────────────────────────────────────────────────
 // Not part of the prototype. Four planes, picked on the home runway while

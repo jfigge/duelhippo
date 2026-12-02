@@ -365,6 +365,46 @@ body.touch #planes i.tk {
 #planes button:hover {
   border-color: var(--cy);
 }
+/* Capture the Flag, after the first flights: banner or ghost, chosen on
+   the runway above the plane picker (V, or a tap). */
+#flightPick {
+  position: absolute;
+  left: 50%;
+  bottom: calc(176px + var(--sb));
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+#flightPick span {
+  color: var(--cy);
+  font: 700 12px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+#flightPick span i {
+  margin-left: 6px;
+  font-style: normal;
+}
+#flightPick button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--glass);
+  color: var(--dim);
+  font: 800 13px var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#flightPick button.on {
+  border-color: var(--cy);
+  color: var(--cy);
+}
 /* The plane just picked, for a few seconds (hud.js showPlane): in the top
    right corner, under the radar in free flight. */
 #planeTag {
@@ -566,8 +606,78 @@ body.touch[data-mode="free"] #planeTag {
   font-size: 13px;
 }
 body.touch .hint,
-body.touch #help {
+body.touch #help,
+body.touch #bChatK {
   display: none;
+}
+/* Quick chat (chat.js): the keyboard's button, bottom left; the row of
+   lines along the top, in place of the message banner (and, on a landscape
+   phone, the team chips) while it is open; and each line over its plane. */
+#bChatK {
+  position: absolute;
+  left: calc(14px + var(--sl));
+  bottom: calc(10px + var(--sb));
+  pointer-events: auto;
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--glass);
+  color: var(--ink);
+  font: 700 13px var(--sans);
+  cursor: pointer;
+}
+#qcRow {
+  position: absolute;
+  left: 50%;
+  top: calc(12px + var(--st));
+  transform: translateX(-50%);
+  /* Between the readouts card and the radar where there is room. */
+  width: clamp(300px, calc(100vw - 520px), 760px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: auto;
+  z-index: 5;
+}
+#qcRow button {
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--glass);
+  color: var(--ink);
+  font: 700 13px var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#qcRow button:hover {
+  border-color: var(--cy);
+}
+#qcRow kbd {
+  margin-right: 6px;
+}
+body.touch #qcRow {
+  width: clamp(260px, calc(100vw - 440px), 760px);
+}
+body.touch #qcRow kbd {
+  display: none;
+}
+body.qcOpen #msg,
+body.touch.qcOpen #hTeams {
+  visibility: hidden;
+}
+#qcBubbles .qcBubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--glass);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--ink);
+  font: 700 13px var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* touch controls */
@@ -713,6 +823,10 @@ body[data-mode="classic"] #bMsl {
   background: rgba(255, 176, 48, 0.6);
   border-color: rgba(255, 220, 140, 0.9);
 }
+/* Quick chat (chat.js), in a match: under the pause button. */
+#bChat {
+  top: calc(50% + 58px);
+}
 /* A landscape phone is too short for the CAM / pause pair at mid-height: on
    an iPhone (390 px tall) the pause button lands on the top of the throttle
    slider, so pushing to full throttle pauses the game. Move them, and the
@@ -745,6 +859,10 @@ body[data-mode="classic"] #bMsl {
   }
   body[data-mode="free"] #bPause {
     right: calc(338px + var(--sr));
+  }
+  #bChat {
+    top: calc(12px + var(--st));
+    right: calc(404px + var(--sr));
   }
 }
 body.touch #card {
@@ -1423,6 +1541,9 @@ body.touch .tk {
   padding: 4px 8px;
   border-radius: 8px;
 }
+#oPlaces li {
+  grid-template-columns: 3ch minmax(0, 1fr) auto auto;
+}
 .board li.mine {
   background: rgba(255, 230, 107, 0.08);
   outline: 1.5px solid var(--yl);
@@ -1497,7 +1618,8 @@ body.touch .tk {
 }
 
 /* ── Team games ──────────────────────────────────────────────────────────── */
-#onLayout {
+#onLayout,
+#onTimer {
   flex: 1;
   min-height: 44px;
   background: var(--card);
@@ -1506,6 +1628,9 @@ body.touch .tk {
   color: var(--ink);
   font: 700 14px/1.3 var(--sans);
   padding: 0 10px;
+}
+#onTimer {
+  flex: 0 0 auto;
 }
 #onFF.on {
   border-color: var(--mg);

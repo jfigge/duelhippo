@@ -37,6 +37,8 @@ import { remotes, teamScores } from "./remote.js";
 import { net, isMode, myTeam } from "./net/bus.js";
 import { TEAM } from "./net/teams.js";
 import { run, COURSES, LIMITS, clock } from "./course.js";
+import { ctf, isCtf, mayGhost } from "./net/ctf.js";
+import { updChat } from "./chat.js";
 
 let hudT = 0,
   warnT = 0,
@@ -99,6 +101,7 @@ function earned() {
 
 export function hud(dt) {
   tickMsg(dt);
+  updChat(dt);
   $("hud").classList.toggle("ads", game.state === "play" && aiming());
   if (tagT > 0 && (tagT -= dt) <= 0) $("planeTag").classList.remove("on");
   if (game.state !== "play") return;
@@ -114,13 +117,15 @@ export function hud(dt) {
   if (!net.on) earned();
   const alt = Math.max(0, P.pos.y - groundY(P.pos.x, P.pos.z, P.pos.y) - GEAR);
   $("hScore").textContent = S.score;
-  $("hLives").textContent = isMode("flag")
+  $("hLives").textContent = isMode("raid")
     ? S.lives > 0
       ? "∞"
       : 0
     : P.ghost
       ? "GHOST"
-      : Math.max(0, S.lives);
+      : isCtf()
+        ? "∞"
+        : Math.max(0, S.lives);
   $("hKills").textContent = S.kills;
   $("hSpd").textContent = Math.round(P.speed * 3.6);
   $("hAlt").textContent = Math.round(alt);
@@ -140,6 +145,23 @@ export function hud(dt) {
   }
   $("bMsl").classList.toggle("on", locked());
   $("planes").classList.toggle("hidden", !idleAtHome());
+  // Capture the Flag: the time left, and after the first flights, banner or
+  // ghost, chosen on the runway.
+  $("hClockRow").classList.toggle("hidden", !isCtf());
+  if (isCtf()) {
+    const left = Math.max(
+      0,
+      Math.ceil((ctf.endAt - window.performance.now()) / 1000),
+    );
+    $("hClock").textContent =
+      Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  }
+  const pick = mayGhost() && idleAtHome();
+  $("flightPick").classList.toggle("hidden", !pick);
+  if (pick) {
+    $("fpBanner").classList.toggle("on", !P.ghost);
+    $("fpGhost").classList.toggle("on", P.ghost);
+  }
   if (net.on) teamPanel();
   $("bThr").style.width = P.thr * 100 + "%";
   $("bFuel").style.width = P.fuel + "%";
@@ -288,10 +310,26 @@ function drawStrip() {
 }
 
 // The HUD's team rows: each team's colour, score, and how many of its
-// players are still flying (or, in Bomb the flag, whether its flag stands).
+// players are still flying (or, in Base Raid, whether its flag stands). In
+// Capture the Flag, each player's name and captures, most first.
 function teamPanel() {
   const scores = teamScores();
   const rows = [];
+  if (isCtf()) {
+    for (const p of net.roster.values()) {
+      const me = p.seat === net.seat,
+        r = remotes.get(p.seat);
+      if (!me && r?.gone) continue;
+      rows.push([
+        p.team,
+        scores[p.team],
+        (me ? P.ghost : r?.ghost) ? "GHOST" : "",
+        p.n,
+      ]);
+    }
+    rows.sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+    return drawTeams(rows);
+  }
   for (let t = 0; t < net.teams; t++) {
     const seats = [...net.roster.values()].filter((p) => p.team === t);
     if (!seats.length) continue;
@@ -299,7 +337,7 @@ function teamPanel() {
       p.seat === net.seat ? !P.ghost && S.lives > 0 : !remotes.get(p.seat)?.out,
     ).length;
     const flag = targets.find((x) => x.kind === "flag" && x.side === t);
-    const state = isMode("flag")
+    const state = isMode("raid")
       ? flag && flag.alive
         ? "FLAG"
         : "OUT"
@@ -308,6 +346,11 @@ function teamPanel() {
         : "OUT";
     rows.push([t, scores[t], state]);
   }
+  drawTeams(rows);
+}
+
+// rows: [team, score, state, name (else the team's colour)].
+function drawTeams(rows) {
   const box = $("hTeams");
   // A landscape phone shows the teams as a strip of chips along the top
   // (style.css): three-letter names keep it to two columns.
@@ -319,11 +362,11 @@ function teamPanel() {
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   box.replaceChildren(
-    ...rows.map(([t, sc, st]) => {
+    ...rows.map(([t, sc, st, who]) => {
       const row = document.createElement("div");
       row.className = "row" + (t === myTeam() ? " mine" : "");
       const name = document.createElement("span");
-      const full = TEAM[t % TEAM.length].name.toUpperCase();
+      const full = (who || TEAM[t % TEAM.length].name).toUpperCase();
       name.textContent = compact ? full.slice(0, 3) : full;
       name.title = full;
       name.style.color = TEAM[t % TEAM.length].css;

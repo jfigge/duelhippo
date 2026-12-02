@@ -4,6 +4,10 @@ One line per commit, newest first. `make release` adds each version's "Release" 
 
 ## 1.0.0
 
+- Add quick chat
+- Add Flight assist keyboard setting
+- Add Capture the flag free-for-all mode
+- Rename flag mode to Base Raid
 - App Store listing, this changelog; store builds always find the match server and the herd's API key
 - 55fcc86 Mac App Store build: a sandboxed universal .pkg, with no updater or sponsor link
 - 78c3009 Added a privacy policy linked from the About card and a rude-initials blocklist for the one-player scoreboard.

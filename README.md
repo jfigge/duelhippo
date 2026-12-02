@@ -62,7 +62,7 @@ on their devices.
   hash, so the same friends meeting again see their board, and a different
   line-up (three of the four, say) sees a different one. Raw ids never leave
   the device, so a friend can't post to the one-player board as you.
-- Dogfights rank by the best single score; Bomb the flag and Endless
+- Dogfights rank by the best single score; Base Raid and Endless
   enemies by the best team's total.
 - Each player keeps a copy. As the group gathers in the lobby, everyone
   sends theirs and keeps them all merged, so a lost copy comes back.
@@ -77,14 +77,14 @@ every player connects to every other.
   up to eight friends type it in. Whoever made it organises (if they leave,
   the next player in takes over).
 - **Teams:** the organiser picks a layout: 4×2, 3×3, 3×2, 2×4, 2×3, 2×2,
-  or 2 to 8 solo players. Players tap a team to join it. Every team has its
+  or 2 to 9 solo players. Players tap a team to join it. Every team has its
   own airfield, round a ring; team games are all Free flight.
 - **Friendly fire:** off by default. Off, teammates' rounds and collisions
   can't hurt you, and your team can't bomb its own flag.
 - **Games:**
   - **Dogfight:** three planes each. A team is out when all its players
     are; the last team flying wins.
-  - **Bomb the flag:** each team has a flag beside its airfield. Planes are
+  - **Base Raid:** each team has a flag beside its airfield. Planes are
     unlimited while your flag stands; when it falls your team is out. The
     last flag standing wins.
   - **Endless enemies:** every player's machine flies one magenta flyer,
@@ -92,6 +92,24 @@ every player connects to every other.
     scores for your team. Out of planes, you fly on as a ghost: you can't
     shoot or be hurt, but you can bomb the magenta town for points. It ends
     when every player is out of planes; the team with the most points wins.
+  - **Capture the Flag:** every player for themselves, each with their own
+    airfield and planes without end, towing a long banner in their colour.
+    Fly into another player's banner to capture it: their plane is lost.
+    Shoot a banner plane down (or hurt it before it crashes) and whoever did
+    it the most damage takes the banner, the first to hit on a tie; a plane
+    nobody hit gives nobody anything. Captured banners trail behind the
+    capturer as half-length minis, fanned out side by side, and stay theirs:
+    capturing someone takes only their own banner. The first three flights
+    tow a banner; after that, stopped on the runway, <kbd>V</kbd> (or a
+    tap) picks a banner or a ghost flight, which can't capture or be
+    captured, until it dives into the ground. The organiser sets the timer,
+    3 to 30 minutes (5 to start); the most captures when it runs out wins,
+    and the result lists every player's.
+- **Quick chat:** in a match, the chat button (or <kbd>Q</kbd>) opens a row
+  of eight preset lines along the top; pick one (or press <kbd>1</kbd>–<kbd>8</kbd>)
+  and it shows for a moment over your plane on everyone's screen. There is
+  no open text or voice chat. Builds leave it out with `QUICK_CHAT=0` (the
+  Makefile, or the GitHub repo's Actions variable for CI builds).
 - **Speed:** a match runs at the organiser's game speed, and it can't be
   paused.
 - **One-player games** are unchanged.

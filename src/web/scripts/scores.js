@@ -236,12 +236,13 @@ export async function flushSolo() {
 }
 
 // ── Team games: the group boards ────────────────────────────────────────────
-// A group's board: {dogfight, flag, endless}, ten matches in each. An entry
+// A group's board: {dogfight, raid, endless, ctf}, ten matches in each. An entry
 // is one finished match:
 //   {id, at, m, p: [[hash, name, score, team], …], w: winning team | null}
-// Dogfights rank by the best single score in them; Bomb the flag and Endless
-// enemies by the best team's total. A tie goes to the earlier match.
-export const BOARD_MODES = ["dogfight", "flag", "endless"];
+// Dogfights rank by the best single score in them; Base Raid and Endless
+// enemies by the best team's total (in Capture the Flag every team is one
+// player, so that is the best player's captures). A tie goes to the earlier match.
+export const BOARD_MODES = ["dogfight", "raid", "endless", "ctf"];
 const MAX_PLAYERS = 9;
 
 export const teamTotals = (e) => {
@@ -265,7 +266,7 @@ function cleanEntry(e, members) {
   for (const x of e.p) {
     if (!Array.isArray(x) || !HEX64.test(x[0])) return null;
     if (!Number.isInteger(x[2]) || x[2] < 0 || x[2] > MAX_SCORE) return null;
-    if (!Number.isInteger(x[3]) || x[3] < 0 || x[3] > 7) return null;
+    if (!Number.isInteger(x[3]) || x[3] < 0 || x[3] >= MAX_PLAYERS) return null;
     p.push([x[0], cleanName(x[1]) || "Pilot", x[2], x[3]]);
   }
   // Exactly this group's players, once each.
@@ -313,10 +314,14 @@ function allGroups() {
 }
 
 // A group's board, empty if they have never finished a match together.
+// Base Raid was filed as "flag" before it was renamed; those matches still
+// count.
+const OLD_KEYS = { raid: "flag" };
 export function groupBoard(gid) {
   const g = allGroups()[gid];
+  const list = (m) => g?.[m] ?? g?.[OLD_KEYS[m]];
   return Object.fromEntries(
-    BOARD_MODES.map((m) => [m, Array.isArray(g?.[m]) ? g[m] : []]),
+    BOARD_MODES.map((m) => [m, Array.isArray(list(m)) ? list(m) : []]),
   );
 }
 

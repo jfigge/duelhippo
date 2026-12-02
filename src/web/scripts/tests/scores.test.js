@@ -27,7 +27,9 @@ import { sha256 } from "../sha256.js";
 import {
   cleanInitials,
   cleanName,
+  groupBoard,
   groupId,
+  GROUPS_KEY,
   mergeLists,
   NAME_MAX,
 } from "../scores.js";
@@ -107,7 +109,7 @@ test("team modes rank by the best team's total; dogfights by the best single sco
     w: 0,
   });
   const list = [pair("star", 1, 900, 0, 0), pair("team", 2, 600, 600, 0)];
-  for (const m of ["flag", "endless"])
+  for (const m of ["raid", "endless"])
     assert.equal(mergeLists(m, list, [], [A, B, C])[0].id, "team", m);
   assert.equal(mergeLists("dogfight", list, [], [A, B, C])[0].id, "star");
 });
@@ -184,4 +186,23 @@ test("a merge is the same whichever copy comes first", () => {
     [A, B],
   );
   assert.equal(same[0].w, 1, "copies that agree keep it");
+});
+
+test("Base Raid keeps the matches filed when it was called Bomb the flag", () => {
+  const store = new Map();
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, v),
+      removeItem: (k) => store.delete(k),
+    },
+  };
+  try {
+    const old = [match("r1", 1, 300, 100, 0)];
+    store.set(GROUPS_KEY, JSON.stringify({ g1: { flag: old, dogfight: [] } }));
+    assert.deepEqual(groupBoard("g1").raid, old);
+    assert.deepEqual(groupBoard("g1").dogfight, []);
+  } finally {
+    delete globalThis.window;
+  }
 });

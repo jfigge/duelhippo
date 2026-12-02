@@ -29,8 +29,8 @@
 //
 // Lobby (the organiser is whoever has been in the room longest)
 //   hi     {v, h, n}                   to each player met: version, hash, name
-//   setup  {v, layout, mode, map, weather, difficulty, ff, speed,
-//           roster: [[seat, team]]}
+//   setup  {v, layout, mode, map, weather, difficulty, ff, speed, minutes,
+//           roster: [[seat, team]]}         minutes: Capture the Flag's timer
 //                                      organiser: the match on offer
 //   team   {team}                      to the organiser: put me on that team
 //   board  {g, mode, list}             each: its copy of one mode of the
@@ -44,8 +44,10 @@
 //   f      {o, d, s}                   I fired a round: origin, direction, speed
 //   b      {p, v}                      I dropped a bomb: position, velocity
 //   tg     {i, d}                      I did d damage to building i
-//   down   {p, by}                     my plane is down at p; by: the seat
-//                                      that shot it down, if one did
+//   down   {p, by, cap}                my plane is down at p; by: the seat
+//                                      that shot it down, if one did; cap
+//                                      (Capture the Flag): the seat that
+//                                      takes my banner, or null (net/ctf.js)
 //   out    {}                          I have no planes left
 //   ef     {o, d, s}                   my flyer fired a round
 //   eh     {i, n}                      I hit flyer i, n times (1 if left out;
@@ -57,6 +59,8 @@
 //                                      on to the plane in seat `to`
 //   ek     {i, by}                     my flyer i is down; by: the seat that
 //                                      gets the kill
+//   qc     {i}                         quick chat: line i (constants.js
+//                                      QUICK_CHAT), never any text
 //   fin    {id, sc, o, fl}             my match is over: its id, my final
 //                                      score, whether I was out (o: 1), and
 //                                      the teams whose flags I saw fall; the
@@ -78,11 +82,11 @@ import { PLANES } from "../constants.js";
 // Bump it whenever a message changes shape, and whenever the maps or planes
 // change (constants.js MAPS, PLANES): builds with different maps would fly
 // different worlds. tests/net-protocol.test.js holds each version's.
-export const PROTO = 8;
+export const PROTO = 11;
 
 // Messages worth nothing late: shown (or, for a flyer, counted) as they
 // arrive, so net/link.js does not resend them after a data channel dies.
-export const TRANSIENT = new Set(["f", "b", "ef", "ms", "eh"]);
+export const TRANSIENT = new Set(["f", "b", "ef", "ms", "eh", "qc"]);
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const r4 = (v) => Math.round(v * 10000) / 10000;

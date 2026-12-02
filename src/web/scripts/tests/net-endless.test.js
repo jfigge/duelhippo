@@ -68,9 +68,9 @@ test("the organiser's setup is ours; anyone else's is not", () => {
       [2, 2],
     ],
   };
-  net.from(1, { ...setup, mode: "flag" });
-  assert.doesNotMatch($("onDesc").textContent, /flag/i);
-  net.from(0, { ...setup, mode: "flag" });
+  net.from(1, { ...setup, mode: "raid" });
+  assert.doesNotMatch($("onDesc").textContent, /Base Raid/);
+  net.from(0, { ...setup, mode: "raid" });
   assert.match($("onRules").textContent, /flag/i);
   net.from(0, setup);
   assert.match($("onDesc").textContent, /Endless enemies/);

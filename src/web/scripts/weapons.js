@@ -46,6 +46,7 @@ import { repairing } from "./repair.js";
 import { enemies, killEnemy, ownsEnemy } from "./ai.js";
 import { solidRemotes } from "./remote.js";
 import { net, send, teamOf, myTeam, canHurt } from "./net/bus.js";
+import { isCtf, noteHit } from "./net/ctf.js";
 import { v3, unit3 } from "./net/protocol.js";
 
 // ── Bullets ─────────────────────────────────────────────────────────────────
@@ -116,7 +117,9 @@ export function updBullets(dt) {
       ) {
         hit = true;
         P.hitBy = b.seat;
+        const was = P.dmg;
         P.dmg = Math.min(100, P.dmg + P.pt.armour);
+        noteHit(b.seat, P.dmg - was);
         sfx.hit();
         puff(P.pos, 0xff55ff, 3, 6, 0.6, 0.3);
         if (P.dmg >= 100) say("Engine hit! Going down…", 2.5);
@@ -224,6 +227,7 @@ export function dropBomb() {
     game.paused ||
     !P.alive ||
     P.grounded ||
+    (P.ghost && isCtf()) ||
     P.bombs < 1 ||
     P.bombCd > 0 ||
     P.dmg >= 100

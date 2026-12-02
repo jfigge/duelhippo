@@ -44,11 +44,14 @@
 //
 //   Dogfight          three planes each; a team is out when all its players
 //                     are; the last team flying wins
-//   Bomb the flag     planes without end, while the team's flag stands; the
+//   Base Raid         planes without end, while the team's flag stands; the
 //                     last flag standing wins
 //   Endless enemies   three planes each, then fly on as a ghost that can only
 //                     bomb the town; over when every player is out of planes,
 //                     and the team with the most points wins
+//   Capture the Flag  every player for themselves, towing a banner, planes
+//                     without end; over when the timer runs out (or one
+//                     player is left), and the most captures wins (ctf.js)
 //
 // The lobby (net/lobby.js) makes the connections and starts the match;
 // game.js calls in here every frame while one is on.
@@ -75,6 +78,9 @@ import { packState, unpackState } from "./protocol.js";
 import { launch, lockers, targetNamed } from "../missiles.js";
 import { TEAM } from "./teams.js";
 import { recordMatch, MAX_SCORE } from "../scores.js";
+import { ctf, isCtf, capture } from "./ctf.js";
+import { tow, touches, sweep } from "../banner.js";
+import { heardChat } from "../chat.js";
 
 const SEND_EVERY_MS = 50;
 const COLLIDE = 6.5; // the prototype's mid-air distance
@@ -122,6 +128,8 @@ export function beginMatch(finish, recorded = () => {}) {
   for (const p of net.roster.values())
     if (p.seat !== net.seat) addRemote(p.seat, p.team);
   if (isMode("endless")) ensureEnemies(Math.max(...net.roster.keys()) + 1);
+  // Every machine starts its clock at the same "go".
+  if (isCtf()) ctf.endAt = window.performance.now() + net.minutes * 60000;
   for (const e of enemies) {
     e.respawnT = 3;
     e.downSeq = -Infinity; // net/link.js's number on its last "ek"
@@ -149,6 +157,7 @@ export function beginMatch(finish, recorded = () => {}) {
 // `gdt` is game time (scaled by the organiser's speed); `now` is real time.
 export function matchFrame(now, gdt, live) {
   updRemotes(now, gdt);
+  if (isCtf()) banners(now, live);
   if (!live) return;
   if (isMode("endless")) othersEnemies(gdt);
 
@@ -167,6 +176,44 @@ export function matchFrame(now, gdt, live) {
     const mine = isMode("endless") ? enemies[net.seat] : null;
     send(packState(P, S, mine), true);
   }
+}
+
+// ── Capture the Flag ────────────────────────────────────────────────────────
+// The banners, drawn behind every plane; this player's own flown into by
+// another plane, which takes it (this machine decides, as for every hit);
+// and the clock, which ends the match on every machine at about the same
+// moment (the fins settle the rest).
+function banners(now, live) {
+  const time = now / 1000;
+  tow(net.seat, P.pos, P.alive, P.ghost, time);
+  for (const r of remotes.values())
+    tow(r.seat, r.pos, r.alive && r.obj.visible, r.ghost, time);
+  if (!live || ended) return;
+  // Not on the ground: a plane on its runway can't be robbed.
+  if (P.alive && !P.ghost && !P.grounded)
+    for (const r of solidRemotes()) {
+      const s = sweep(r.seat);
+      if (s && touches(net.seat, s[0], s[1])) {
+        crash(P.pos, nameOf(r.seat) + " captured your banner!", r.seat);
+        break;
+      }
+    }
+  if (now >= ctf.endAt) end();
+}
+
+// Another plane is down: its banner is someone's, if it was flown into or
+// hurt; credit goes as the plane's own machine decided.
+function downCtf(m, from) {
+  if (m.by === net.seat) S.kills++;
+  if (!Number.isInteger(m.cap) || m.cap === from || !net.roster.has(m.cap)) {
+    say(nameOf(from) + " crashed", 1.6);
+    return;
+  }
+  capture(m.cap, from);
+  if (m.cap === net.seat) {
+    S.score++;
+    say("You captured " + nameOf(from) + "'s banner!", 2.5);
+  } else say(nameOf(m.cap) + " captured " + nameOf(from) + "'s banner", 2);
 }
 
 // game.js calls this when this player's last plane is gone, instead of
@@ -198,7 +245,7 @@ function markOut(seat, announce = false) {
 
 // A team's flag is down (world.js): that team is out at once.
 function flagFell(team) {
-  if (!isMode("flag") || flagsDown.has(team)) return;
+  if (!isMode("raid") || flagsDown.has(team)) return;
   flagsDown.add(team);
   for (const p of net.roster.values())
     if (p.team === team) {
@@ -226,7 +273,7 @@ function teamsIn() {
   const alive = new Set();
   for (const p of net.roster.values()) {
     if (gone.has(p.seat)) continue;
-    if (isMode("flag") ? flagsDown.has(p.team) : out.has(p.seat)) continue;
+    if (isMode("raid") ? flagsDown.has(p.team) : out.has(p.seat)) continue;
     alive.add(p.team);
   }
   return alive;
@@ -242,7 +289,7 @@ function teamsLeft() {
   for (const p of net.roster.values()) {
     const fin = fins.get(p.seat);
     if (p.seat !== net.seat && !fin && gone.has(p.seat)) continue;
-    if (isMode("flag") ? down.has(p.team) : out.has(p.seat) || fin?.o) continue;
+    if (isMode("raid") ? down.has(p.team) : out.has(p.seat) || fin?.o) continue;
     alive.add(p.team);
   }
   return alive;
@@ -296,10 +343,10 @@ export function abandonMatch() {
   window.clearTimeout(finTimer);
 }
 
-function report(winner, team = undefined) {
+function report(winner, team = undefined, ranks = undefined) {
   const result =
     winner === null ? "draw" : winner === myTeam() ? "won" : "lost";
-  onEnd({ result, winner, team });
+  onEnd({ result, winner, team, ranks });
   if (!rec) return;
   // Taken now: after Leave (or a lost connection) the seat and the other
   // planes are gone, but the match may still be filed.
@@ -326,6 +373,23 @@ function settle(late = false) {
   if (!counting || (!late && !allIn())) return false;
   counting = false;
   window.clearTimeout(finTimer);
+  if (isCtf()) {
+    // Every player's captures, most first. A tie for the most is a draw.
+    const ranks = [...net.roster.values()]
+      .filter(
+        (p) => p.seat === net.seat || fins.has(p.seat) || !gone.has(p.seat),
+      )
+      .map((p) => ({
+        seat: p.seat,
+        n: p.n,
+        team: p.team,
+        sc: finalScore(p.seat),
+      }))
+      .sort((a, b) => b.sc - a.sc || a.seat - b.seat);
+    const top = ranks.filter((p) => p.sc === ranks[0].sc);
+    report(top.length === 1 ? top[0].team : null, undefined, ranks);
+    return true;
+  }
   if (!isMode("endless")) {
     const alive = teamsLeft();
     report(alive.size === 1 ? [...alive][0] : null);
@@ -392,6 +456,7 @@ export function matchMessage(m, from, n) {
       lockers.delete(from);
       after(from, n);
       if (vec(m.p, o)) boom(o.clone(), true);
+      if (isCtf()) return downCtf(m, from);
       if (m.by === net.seat) {
         if (teamOf(from) === myTeam())
           say("You shot down " + nameOf(from) + ", your teammate!", 2);
@@ -433,6 +498,8 @@ export function matchMessage(m, from, n) {
       return;
     case "ek":
       return theirKill(m, from, n);
+    case "qc":
+      return heardChat(from, m.i);
   }
 }
 
@@ -531,6 +598,8 @@ function gotFin(m, from) {
   if (!ended && game.state === "play") {
     if (fin.o) markOut(from);
     for (const t of fl) flagFell(t);
+    // Their clock ran out first: so has ours, near enough.
+    if (isCtf()) end();
   }
   if (counting) settle();
   else if (rec && rec.mine !== null) file();

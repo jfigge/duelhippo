@@ -104,8 +104,12 @@ test("the organiser is whoever came first, not the lowest seat", () => {
     [0, 1],
     [1, 1],
   ];
-  net.from(0, setup({ mode: "flag", roster }));
-  assert.doesNotMatch($("onDesc").textContent, /flag/i, "seat 0 came second");
+  net.from(0, setup({ mode: "raid", roster }));
+  assert.doesNotMatch(
+    $("onDesc").textContent,
+    /Base Raid/,
+    "seat 0 came second",
+  );
   net.from(2, setup({ mode: "endless", roster }));
   assert.match($("onDesc").textContent, /Endless/);
   // Only the organiser may send anyone away.
@@ -113,10 +117,10 @@ test("the organiser is whoever came first, not the lowest seat", () => {
   assert.ok(!hidden("onRoom"), "still here");
   // The organiser leaves: the next to have come takes over. Its first setup
   // can beat the server's news of the leaving here; it still counts.
-  net.from(0, setup({ mode: "flag" }));
+  net.from(0, setup({ mode: "raid" }));
   assert.match($("onDesc").textContent, /Endless/);
   net.server({ t: "left", seat: 2 });
-  assert.match($("onDesc").textContent, /flag/i);
+  assert.match($("onDesc").textContent, /Base Raid/);
 });
 
 test("a map this build lacks is refused: update to play", () => {

@@ -32,11 +32,12 @@ export const net = {
   on: false,
   seat: null, // this player's seat in the room, 0–8
   link: null, // net/link.js, while connected
-  mode: null, // "dogfight" | "flag" | "endless"
+  mode: null, // "dogfight" | "raid" | "endless" | "ctf"
   map: "field", // the map (constants.js MAPS)
   weather: "sunny", // the organiser's weather (constants.js WEATHERS)
   difficulty: 2, // the organiser's level (constants.js DIFFICULTY)
   ff: false, // friendly fire: teammates can hurt each other
+  minutes: 5, // Capture the Flag's timer
   teams: 0, // how many teams this match has
   // seat → {seat, h, n, team}: everyone in the match, this player included.
   // h is a player's hash (never their id), n their name.
