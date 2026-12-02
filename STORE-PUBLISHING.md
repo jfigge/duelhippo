@@ -77,7 +77,9 @@ The Mac App Store app runs the same code as the DMG. Electron sets
      each other down, so answer the cartoon or fantasy violence question to
      match. Players see each other's three-letter initials and match names on
      scoreboards and in team games, so answer the user-generated content
-     questions with that in mind. There's no chat and no web browsing.
+     questions with that in mind. Team games have quick chat, but only eight
+     preset lines built into the app: no typed text, no voice. There's no web
+     browsing.
    - **Privacy Policy URL:** `https://hippoherd.com/duelhippo/privacy.html`.
    - **Content rights:** the game contains no third-party content.
 6. **App Privacy.** Answer from

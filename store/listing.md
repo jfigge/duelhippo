@@ -40,11 +40,11 @@ TEN MAPS TO EARN
 Start in the Countryside; every thousand points of your best score opens another. Sky islands over a sea of cloud, an Arctic fjord with a convoy to bomb, a canyon with flak on the rim, carrier airships, a fleet at sea, a night raid under searchlights, a volcano whose ash chokes the engine, a thunderstorm, and a city of towers.
 
 UP TO NINE, ONLINE
-Make a room and give your friends the four-letter code. Dogfight: last team flying wins. Base Raid: fly on while your flag stands, and bomb theirs. Endless enemies: most points against the magenta flyers wins. Two to eight teams, friendly fire on or off, and the same friends keep a scoreboard of their own.
+Make a room and give your friends the four-letter code. Dogfight: last team flying wins. Base Raid: fly on while your flag stands, and bomb theirs. Endless enemies: most points against the magenta flyers wins. Capture the Flag: everyone for themselves, each towing a banner; fly through a rival's to take it, and most banners when the clock runs out wins. Two to eight teams, friendly fire on or off, eight quick-chat lines, and the same friends keep a scoreboard of their own.
 
 MADE FOR EACH DEVICE
 • iPhone and iPad: a touch stick, or steer by tilting. Shake and turn the phone to repair the plane in flight.
-• Mac: the keyboard. W and S for the throttle, the arrow keys to steer, Space to fire, B to bomb.
+• Mac: the keyboard. W and S for the throttle, the arrow keys to steer, Space to fire, B to bomb. Flight assist levels the wings when you let go.
 • Slow the game to 75%, 50% or 25% while you learn.
 
 No account, no ads, no tracking. One-player games work offline. A worldwide scoreboard asks only for three initials.
@@ -72,7 +72,7 @@ Games: Action (primary subcategory), Simulation (secondary)
 Answer the questionnaire as the game is:
 
 - **Cartoon or Fantasy Violence:** Infrequent/Mild. Planes shoot each other down and bomb buildings; nobody is shown hurt.
-- **User-generated content:** players see each other's three initials on the worldwide scoreboard, and names (up to 12 characters) in team games. There's no chat. The initials are A–Z only, and the game and the scoreboard server both refuse rude ones.
+- **User-generated content:** players see each other's three initials on the worldwide scoreboard, and names (up to 12 characters) in team games. Team games have quick chat, eight preset lines fixed in the app; nobody can type or say anything else, and there's no voice. The initials are A–Z only, and the game and the scoreboard server both refuse rude ones.
 - **Unrestricted web access:** No. **Gambling, contests:** No.
 
 ## App Privacy
