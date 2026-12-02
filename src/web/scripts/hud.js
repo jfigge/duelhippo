@@ -353,7 +353,7 @@ function teamPanel() {
 function drawTeams(rows) {
   const box = $("hTeams");
   // A landscape phone shows the teams as a strip of chips along the top
-  // (style.css): three-letter names keep it to two columns.
+  // (style.css): three-letter names keep it to three columns.
   const compact =
     document.body.classList.contains("touch") &&
     !!window.matchMedia?.("(max-height: 520px)")?.matches;

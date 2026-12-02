@@ -105,15 +105,17 @@ WebRTC's standard encryption, which is exempt.
    [`store/listing.md`](store/listing.md): copy it from there.
    - **Screenshots.** Landscape, since the game is landscape only. A 6.9"
      iPhone set (2868×1320) and a 13" iPad set (2752×2064) are required,
-     because the app runs on iPad too (`TARGETED_DEVICE_FAMILY = 1,2`). Take
-     them in the simulator:
+     because the app runs on iPad too (`TARGETED_DEVICE_FAMILY = 1,2`). Drag
+     them in, in order, from `store/screenshots/iphone-6.9/` and
+     `store/screenshots/ipad-13/`. To retake them after the game's look
+     changes:
 
      ```sh
-     make ios IOS_SIM="iPhone 17 Pro Max"     # then play to a good moment
-     xcrun simctl io booted screenshot ~/Desktop/iphone-1.png
-     make ios IOS_SIM="iPad Pro 13-inch (M5)"  # use the name `make ios-list` shows
-     xcrun simctl io booted screenshot ~/Desktop/ipad-1.png
+     make store-shots                  # or SHOTS="--only ipad-13,04-classic"
      ```
+
+     `src/tools/store-shots.mjs` stages each scene in the real game, at the
+     device's screen size and safe areas, so they come out the same each time.
 
    - **Promotional text, description and keywords**, from the listing.
    - **Support URL** (`https://hippoherd.com/duelhippo/about/`) and copyright
@@ -255,9 +257,8 @@ the Mac App Store.
 
 On the **macOS** version page (the same version number as `src/package.json`):
 
-1. **Screenshots** at 16:10, for example 2880×1800 or 1440×900. Take them from
-   the running app with ⇧⌘5, with the window at the right size or in
-   fullscreen.
+1. **Screenshots** at 16:10: the seven in `store/screenshots/mac/`
+   (2880×1800), in order. `make store-shots` retakes them.
 2. **Description, keywords and the reviewer note.** The same as the iOS page's,
    from [`store/listing.md`](store/listing.md), with its macOS reviewer note,
    which gives the keyboard controls.
