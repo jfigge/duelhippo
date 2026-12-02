@@ -61,6 +61,7 @@ import {
   LANE,
   LEVEL,
   ADS,
+  ASSIST,
   PLANES,
   PLANE_KEY,
   SPIN,
@@ -214,6 +215,7 @@ export function resetPlayer() {
   P.msl = P.pt.missiles;
   P.mslT = 0;
   P.spin = P.spinT = P.snapT = 0;
+  helper.stick = 0;
   P.dmg = 0;
   P.alive = true;
   P.grounded = true;
@@ -251,6 +253,24 @@ function steady(inp, on, dt) {
   for (const a in aimStick)
     aimStick[a] = on ? aimStick[a] + (inp[a] - aimStick[a]) * k : inp[a];
   return on ? { ...inp, ...aimStick } : inp;
+}
+
+// Flight assist (opt.assist): the arrow keys work a virtual stick that asks
+// for a bank angle, built up the longer a key is held and eased back to
+// wings level when it is let go, both at ASSIST.rate. Down the sights, on
+// the touch stick, spinning or shot down, the controls are as ever, and the
+// virtual stick follows the bank so that it takes over smoothly.
+const helper = { stick: 0 };
+function assist(st, b, aim, dt) {
+  const bank = Math.atan2(b.r.y, b.u.y);
+  if (aim || touch.flying || P.spin || P.dmg >= 100) {
+    helper.stick = clamp(bank / ASSIST.bank, -1, 1);
+    return st;
+  }
+  const step = ASSIST.rate * dt;
+  helper.stick += clamp(Math.sign(st.roll) - helper.stick, -step, step);
+  const err = helper.stick * ASSIST.bank - bank;
+  return { ...st, roll: clamp(err * ASSIST.gain, -1, 1) };
 }
 
 // How far the ground under a rolling plane may rise or fall in a frame and
@@ -317,7 +337,9 @@ export function updPlayer(dt) {
     const aim = aiming(),
       fine = aim ? ADS.rate : 1,
       fineBank = aim ? ADS.bank : 1,
-      st = steady(inp, aim, dt);
+      st = opt.assist
+        ? assist(steady(inp, aim, dt), b, aim, dt)
+        : steady(inp, aim, dt);
     if (P.spin) spinFree(inp, b, ctrl, dt);
     else {
       rotLocal(P.q, AX, st.pitch * pt.pitch * ctrl * dt * fine);

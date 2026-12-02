@@ -4,6 +4,7 @@ One line per commit, newest first. `make release` adds each version's "Release" 
 
 ## 1.0.0
 
+- Add Flight assist keyboard setting
 - Add Capture the flag free-for-all mode
 - Rename flag mode to Base Raid
 - App Store listing, this changelog; store builds always find the match server and the herd's API key

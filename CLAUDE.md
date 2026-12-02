@@ -173,6 +173,13 @@ suites run:
 - **Aim down the sights** (`ADS` in `constants.js`; `aiming()` in
   `flight.js`): Shift or Caps Lock in Free flight. Off, its factors are 1
   and the view is untouched. Tested in `sights.test.js`.
+- **Flight assist** (`opt.assist`, `ASSIST` in `constants.js`; `assist()` in
+  `flight.js`): a player setting, never the room's. In Free flight the
+  arrow keys move a virtual stick that asks for a bank angle, built up while
+  held and eased back to wings level when let go, at one rate. Never while
+  aiming, on the touch stick, spinning or shot down. Off by default, and
+  off the code path is skipped, so keyboard play stays the prototype's.
+  Tested in `assist.test.js`.
 - **Enemy rounds.** These are drawn pointing the way they fly. In the
   prototype, `fire()` aliased `tv` and aimed the mesh wrongly; only the
   drawing changed.

@@ -27,6 +27,7 @@
 import {
   BEST_KEY,
   INVERT_KEY,
+  ASSIST_KEY,
   TILT_KEY,
   MAPS,
   MAP_KEY,
@@ -93,12 +94,14 @@ export const opt = {
   weather: "sunny",
   difficulty: DEFAULT_LEVEL,
   tilt: false,
+  assist: false,
 };
 try {
   const saved = +window.localStorage.getItem(SPEED_KEY);
   if (SPEEDS.includes(saved)) opt.speed = saved;
   opt.invert = window.localStorage.getItem(INVERT_KEY) === "1";
   opt.tilt = window.localStorage.getItem(TILT_KEY) === "1";
+  opt.assist = window.localStorage.getItem(ASSIST_KEY) === "1";
   const plane = window.localStorage.getItem(PLANE_KEY);
   if (plane !== null && PLANES[+plane] && Number.isInteger(+plane))
     opt.plane = +plane;

@@ -109,6 +109,8 @@
         ><kbd>→</kbd> roll, <kbd>A</kbd><kbd>D</kbd> rudder<br />
         Free: <kbd>Shift</kbd> hold or <kbd>Caps Lock</kbd> on: aim down the
         sights<br />
+        Flight assist (Settings): <kbd>←</kbd><kbd>→</kbd> bank further the
+        longer held, and level the wings when let go<br />
         Free: hold the sights on a plane 3 s to lock, <kbd>R</kbd> missile<br />
         <kbd>I</kbd> invert · <kbd>M</kbd> sound · <kbd>G</kbd> fullscreen ·
         <kbd>P</kbd> pause<br />
@@ -217,6 +219,10 @@
         <div class="setRows">
           <span>Pitch</span
           ><button id="bInvert" class="ghost"><i>Pitch</i> normal</button>
+          <span
+            >Flight assist
+            <i>(arrow keys bank more as held, level when let go)</i></span
+          ><button id="bAssist" class="ghost"><i>Flight assist</i> off</button>
           <span class="touchOnly"
             >Steer by <i>(the stick, or tilt the phone)</i></span
           ><button id="bTilt" class="ghost touchOnly">
@@ -430,6 +436,12 @@
         <div class="foot">
           <span>Flip up and down on the stick and arrow keys.</span>
           <button id="bInvertPause" class="ghost"><i>Pitch</i> normal</button>
+        </div>
+        <div class="foot">
+          <span>Arrow keys bank more as held, and level when let go.</span>
+          <button id="bAssistPause" class="ghost">
+            <i>Flight assist</i> off
+          </button>
         </div>
         <div class="foot touchOnly">
           <span>Steer with the stick, or by tilting the phone.</span>

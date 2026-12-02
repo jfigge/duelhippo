@@ -31,6 +31,7 @@ import { $, setLabel, mapButton, mapButtons } from "./util.js";
 import {
   BEST_KEY,
   INVERT_KEY,
+  ASSIST_KEY,
   TILT_KEY,
   SPEEDS,
   SPEED_KEY,
@@ -855,6 +856,21 @@ function setInvert(v) {
     setLabel($(id), "Pitch", v ? "inverted" : "normal");
 }
 
+// ── Flight assist ───────────────────────────────────────────────────────────
+// The arrow keys as a virtual stick that banks further the longer it is held
+// and levels the wings when let go (flight.js). Each player's own: it is a
+// way of steering, not an advantage, so a match leaves it be.
+function setAssist(v) {
+  opt.assist = v;
+  try {
+    window.localStorage.setItem(ASSIST_KEY, v ? "1" : "0");
+  } catch {
+    // No storage: the setting lasts the session.
+  }
+  for (const id of ["bAssist", "bAssistPause"])
+    setLabel($(id), "Flight assist", v ? "on" : "off");
+}
+
 // ── Tilt steering ───────────────────────────────────────────────────────────
 // A touch screen's choice between the stick and tilting the phone
 // (input.js), remembered, and each player's own in a match too. The switch
@@ -1071,6 +1087,9 @@ function initUI() {
   for (const id of ["bInvert", "bInvertPause"])
     $(id).addEventListener("click", () => setInvert(!opt.invert));
   setInvert(opt.invert);
+  for (const id of ["bAssist", "bAssistPause"])
+    $(id).addEventListener("click", () => setAssist(!opt.assist));
+  setAssist(opt.assist);
   for (const id of ["bTilt", "bTiltPause"])
     $(id).addEventListener("click", toggleTilt);
   showTilt(opt.tilt);
