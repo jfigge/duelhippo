@@ -85,7 +85,7 @@ LIVE_HOST  ?= $(if $(strip $(DEVICE)),$(shell ipconfig getifaddr en0 2>/dev/null
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install debug web web-build web-preview ios ios-phone ios-live \
+.PHONY: help install store-shots debug web web-build web-preview ios ios-phone ios-live \
         ios-sync ios-launch ios-open ios-list build dist-mac dist-win \
         dist-linux icons site ios-archive ios-upload ios-submit mas mas-dev \
         mas-upload server \
@@ -118,6 +118,7 @@ help:
 	@echo "    dist-win      Windows installer (x64, arm64) → dist/"
 	@echo "    dist-linux    Linux AppImage (x64, arm64) → dist/"
 	@echo "    icons         Redraw every app icon from src/icons/duelhippo.svg"
+	@echo "    store-shots   Retake the App Store screenshots (store/screenshots/)"
 	@echo "    ios-sync      Copy the bundle into the Xcode project"
 	@echo "    ios-open      Open the Xcode project"
 	@echo "    ios-list      List simulators and phones ios can target"
@@ -213,6 +214,12 @@ dist-linux: web-build
 # under Electron (tools/make-icons.mjs says why). The outputs are committed.
 icons: install
 	cd "$(SRC_DIR)" && "$(BIN)/electron" tools/make-icons.mjs
+
+# The App Store screenshots, staged in the real game (tools/store-shots.mjs
+# says how). SHOTS="--only mac,01-dogfight" retakes some of them.
+SHOTS ?=
+store-shots: install
+	cd "$(SRC_DIR)" && "$(BIN)/electron" tools/store-shots.mjs $(SHOTS)
 
 # ─── Publish ──────────────────────────────────────────────────────────────────
 # The web build to hippoherd.com/duelhippo/. --delete keeps it an exact mirror

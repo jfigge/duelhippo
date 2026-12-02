@@ -92,7 +92,15 @@ All landscape: the game is landscape only.
 | iPad 13" | 2752 × 2064 | yes (the app runs on iPad) |
 | Mac | 2880 × 1800 | yes |
 
-Suggested set, the same five on each: a Classic dive on the town; Solo-player 3D with radar; the cockpit view; a team-game lobby; a map such as the night raid or the sky islands.
+The same seven on each, in `store/screenshots/<iphone-6.9, ipad-13 or mac>/`, uploaded in this order (the first three show in search results). `make store-shots` retakes them.
+
+1. `01-dogfight`: Solo-player, on a magenta flyer's tail
+2. `02-night-raid`: searchlights over the town
+3. `03-capture-the-flag`: rivals and their banners
+4. `04-classic`: a Classic dive on the town
+5. `05-cockpit`: the cockpit view
+6. `06-sky-islands`: the Sky islands map
+7. `07-lobby`: a team game's lobby
 
 ## App Review notes
 
