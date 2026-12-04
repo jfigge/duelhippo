@@ -1,15 +1,20 @@
 # Changelog
 
-One line per commit, newest first. `make release` adds each version's "Release" commit.
+One line per change, newest first: add it under Unreleased in the
+commit that makes the change. `make release VERSION=x.y.z` turns Unreleased
+into that version's section, and hippoherd.com shows every version from 1.0.0.
 
 ## Unreleased
 
 - App Store screenshots for the 6.3" iPhone
+
+## 1.0.1 — 2026-12-02
+
 - App Store screenshots, and `make store-shots` to retake them
 - On a phone, the team scores and the Classic strip map no longer sit under the buttons
-- make ios-upload uses the herd's App Store Connect key when release.env names none
+- `make ios-upload` uses the herd's App Store Connect key when release.env names none
 
-## 1.0.0
+## 1.0.0 — 2026-12-01
 
 - Store listing: Capture the Flag, quick chat and Flight assist
 - Add quick chat

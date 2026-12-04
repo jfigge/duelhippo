@@ -276,8 +276,10 @@ passed to `bindInput()`, so it imports nothing it controls.
   of those is gated on its own secrets and variables.
   - `make release VERSION=x.y.z` is how a release is cut: it checks, asks,
     tests, bumps, tags, pushes and watches. Tag by hand only to retry one.
-  - `CHANGELOG.md` is one line per commit, nothing more: add the line in the
-    commit's own PR, under the version it will ship in.
+  - `CHANGELOG.md` is one line per change, nothing more: add the line under
+    `## Unreleased` in the commit's own PR. `make release` turns Unreleased
+    into the version's section (`scripts/changelog.sh`, copied from
+    hippoherd), and hippoherd.com's Duel Hippo page shows it.
   - The released products are the desktop apps (macOS, Windows, Linux), the
     web version, and on the App Store the iPhone app and the Mac app.
   - The App Store builds are made by hand after the tag, as
