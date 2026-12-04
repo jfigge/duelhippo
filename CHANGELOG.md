@@ -6,6 +6,7 @@ into that version's section, and hippoherd.com shows every version from 1.0.0.
 
 ## Unreleased
 
+- `make release` moves the Unreleased lines into the version's own section
 - App Store screenshots for the 6.3" iPhone
 
 ## 1.0.1 — 2026-12-02
