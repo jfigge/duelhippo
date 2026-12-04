@@ -139,9 +139,10 @@ help:
 	@echo "                  set NET_URL to the wss:// address it prints"
 	@echo ""
 	@echo "  Publish:"
-	@echo "    release       make release VERSION=x.y.z: check, confirm, test, bump"
-	@echo "                  src/package.json, tag and push; the tag runs the Release"
-	@echo "                  workflow (installers, GitHub Release, hippoherd.com)"
+	@echo "    release       make release VERSION=x.y.z: check, confirm, test, stamp"
+	@echo "                  CHANGELOG.md, bump src/package.json, tag and push; the tag"
+	@echo "                  runs the Release workflow (installers, GitHub Release,"
+	@echo "                  hippoherd.com)"
 	@echo "    site          Test, then copy the web build into a hippoherd checkout"
 	@echo "                  (HIPPOHERD=$(HIPPOHERD)) at website/duelhippo/"
 	@echo ""
@@ -236,9 +237,12 @@ site: test web-build
 #   make release VERSION=1.0.0
 #
 # Checks first, changing nothing: VERSION is x.y.z and above the current one,
-# this is a clean `main` that is not behind origin, and the tag is new. Then
-# it asks. On a yes: the tests and lint run, src/package.json (and its lock)
-# take the new version in a "Release vX" commit, and that commit and its tag
+# this is a clean `main` that is not behind origin, the tag is new, and
+# CHANGELOG.md has lines under Unreleased. Then it asks. On a yes: the tests
+# and lint run, CHANGELOG.md's Unreleased becomes the version's section
+# (scripts/changelog.sh, the herd's stamper — the same file as in
+# jfigge/hippoherd, whose site shows it), and that with src/package.json (and
+# its lock) at the new version is the "Release vX" commit; that commit and its tag
 # go to origin in one atomic push. The tag push is what starts
 # .github/workflows/release.yml; this then watches that run (with gh) until it
 # finishes. YES=1 skips the question, for scripts.
@@ -266,6 +270,7 @@ release:
 	if [ -n "$$(git status --porcelain --untracked-files=no)" ]; then \
 		echo "Uncommitted changes: commit or stash them first."; git status --short --untracked-files=no; exit 1; \
 	fi; \
+	sh scripts/changelog.sh pending; \
 	echo "Fetching origin…"; \
 	git fetch --quiet --tags origin; \
 	if git rev-parse -q --verify "refs/tags/v$$NEW" >/dev/null; then \
@@ -286,8 +291,9 @@ release:
 	fi; \
 	echo "Running the tests and lint…"; \
 	$(MAKE) -s test lint || { echo "Checks failed: nothing was changed."; exit 1; }; \
+	sh scripts/changelog.sh release "$$NEW"; \
 	(cd "$(SRC_DIR)" && npm version "$$NEW" --no-git-tag-version --allow-same-version >/dev/null); \
-	git add "$(SRC_DIR)/package.json" "$(SRC_DIR)/package-lock.json"; \
+	git add CHANGELOG.md "$(SRC_DIR)/package.json" "$(SRC_DIR)/package-lock.json"; \
 	git commit -q -m "Release v$$NEW"; \
 	git tag -a "v$$NEW" -m "Duel Hippo $$NEW"; \
 	echo "Pushing $(MAIN_BRANCH) and v$${NEW}…"; \
@@ -555,6 +561,7 @@ test: install
 
 lint: install
 	@cd "$(SRC_DIR)" && "$(BIN)/eslint" .
+	@sh scripts/changelog.sh check
 
 fmt: install
 	@cd "$(SRC_DIR)" && "$(BIN)/prettier" --write . > /dev/null
